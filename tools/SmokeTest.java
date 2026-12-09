@@ -1,6 +1,6 @@
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import dev.omnicontrol.*;
+import dev.servercontrol.*;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -71,7 +71,7 @@ public final class SmokeTest {
         check("no token -> 401", get(http, base + "/api/v1/status", null).statusCode() == 401);
         check("bad token -> 401", get(http, base + "/api/v1/status", "nope").statusCode() == 401);
         check("health without token", get(http, base + "/health", null).statusCode() == 200);
-        check("dashboard html", get(http, base + "/", null).body().contains("<title>OmniControl</title>"));
+        check("dashboard html", get(http, base + "/", null).body().contains("<title>Server Control</title>"));
         check("dashboard english", get(http, base + "/", null).body().contains("<html lang=\"en\""));
         check("dashboard russian by ?lang", get(http, base + "/?lang=ru", null).body().contains("Панель управления сервером"));
         check("dashboard language picker", get(http, base + "/", null).body().contains("<option value=\"ru\">Русский</option>"));
@@ -254,7 +254,7 @@ public final class SmokeTest {
 
         public JsonArray bans() {
             JsonArray array = new JsonArray();
-            array.add(Json.obj("name", "Griefer", "reason", "Test", "source", "OmniControl"));
+            array.add(Json.obj("name", "Griefer", "reason", "Test", "source", "Server Control"));
             return array;
         }
 

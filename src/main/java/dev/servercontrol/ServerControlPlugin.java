@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -11,6 +11,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -20,9 +22,9 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.logging.Level;
 
 /**
- * OmniControl - a full HTTP/JSON control and monitoring API for Paper servers.
+ * Server Control - a full HTTP/JSON control and monitoring API for Paper servers.
  */
-public final class OmniControlPlugin extends JavaPlugin implements CommandExecutor, TabCompleter, Host {
+public final class ServerControlPlugin extends JavaPlugin implements CommandExecutor, TabCompleter, Host {
 
     private Settings settings;
     private State state;
@@ -39,6 +41,7 @@ public final class OmniControlPlugin extends JavaPlugin implements CommandExecut
 
     @Override
     public void onEnable() {
+        migrateLegacyData();
         saveDefaultConfig();
         settings = Settings.load(getConfig());
         Lang.load(getDataFolder().toPath(), getLogger());
@@ -83,7 +86,7 @@ public final class OmniControlPlugin extends JavaPlugin implements CommandExecut
         startWorldSizes();
         startSuspicionCleanup();
 
-        PluginCommand command = getCommand("omnicontrol");
+        PluginCommand command = getCommand("servercontrol");
         if (command != null) {
             command.setExecutor(this);
             command.setTabCompleter(this);
@@ -325,7 +328,7 @@ public final class OmniControlPlugin extends JavaPlugin implements CommandExecut
         String lc = Lang.forSender(sender);
         switch (sub) {
             case "status" -> {
-                sender.sendMessage("OmniControl " + getDescription().getVersion());
+                sender.sendMessage("Server Control " + getDescription().getVersion());
                 sender.sendMessage(Lang.at(lc, "cmd_api", "value",
                         apiServer == null ? Lang.at(lc, "cmd_disabled") : dashboardUrl()));
                 sender.sendMessage(Lang.at(lc, "cmd_token", "value",
@@ -458,7 +461,53 @@ public final class OmniControlPlugin extends JavaPlugin implements CommandExecut
         return List.of();
     }
 
-    /** Tiny holder so /omnicontrol test does not need a Gson import in the command. */
+    /**
+     * The plugin used to be called OmniControl, so its data sat in
+     * plugins/OmniControl: config.yml, the token and the HTTPS keystore.
+     * Copy that folder once, before saveDefaultConfig() makes a new one, so an
+     * update keeps the token and the certificate.
+     */
+    private void migrateLegacyData() {
+        Path target = getDataFolder().toPath();
+        Path plugins = target.getParent();
+        if (plugins == null) {
+            return;
+        }
+        Path legacy = plugins.resolve("OmniControl");
+        if (!Files.isDirectory(legacy)) {
+            return;
+        }
+        if (Files.isDirectory(target) && target.toFile().list() != null
+                && target.toFile().list().length > 0) {
+            return;
+        }
+        try {
+            Files.createDirectories(target);
+            try (var paths = Files.walk(legacy)) {
+                for (Path source : (Iterable<Path>) paths::iterator) {
+                    Path relative = legacy.relativize(source);
+                    String name = relative.toString().replace('\\', '/');
+                    // Let the new jar write en.yml and ru.yml: the old copies
+                    // still have the old name and the old command in them.
+                    if (name.equals("lang/en.yml") || name.equals("lang/ru.yml")) {
+                        continue;
+                    }
+                    Path destination = target.resolve(relative.toString());
+                    if (Files.isDirectory(source)) {
+                        Files.createDirectories(destination);
+                    } else {
+                        Files.copy(source, destination, StandardCopyOption.REPLACE_EXISTING,
+                                StandardCopyOption.COPY_ATTRIBUTES);
+                    }
+                }
+            }
+            getLogger().info("Copied settings and certificates from plugins/OmniControl to plugins/ServerControl");
+        } catch (IOException e) {
+            getLogger().warning("Could not copy plugins/OmniControl to plugins/ServerControl: " + e);
+        }
+    }
+
+    /** Tiny holder so /servercontrol test does not need a Gson import in the command. */
     private record JsonObjectHolder(com.google.gson.JsonObject json) {
     }
 }

@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;

@@ -4,7 +4,7 @@ widget "server-control" {
 
   meta {
     description: "Server Control — game server from your phone: TPS, players, memory, worlds and console · Управление сервером с телефона"
-    version: "1.7.1"
+    version: "1.8"
     license: "MIT"
     category: "games"
     owl: 24
@@ -71,11 +71,11 @@ widget "server-control" {
       pin_placeholder: "or paste the SHA-256 fingerprint"
 
       first_title: "First, install the plugin"
-      first_body: "The widget talks to the OmniControl plugin on the server. Download the jar from GitHub, put it in the server's plugins/ folder and restart the server."
+      first_body: "The widget talks to the Server Control plugin on the server. Download the jar from GitHub, put it in the server's plugins/ folder and restart the server."
       first_download: "download the plugin from GitHub"
       first_latest: v => "latest release: ${v}"
       reconnect_title: "The plugin is installed — paste the token"
-      reconnect_body: "The server already has OmniControl and its certificate is pinned. Print the token with /omnicontrol token in the server console (it is also in plugins/OmniControl/config.yml) and paste it below."
+      reconnect_body: "The server already has Server Control and its certificate is pinned. Print the token with /servercontrol token in the server console (it is also in plugins/ServerControl/config.yml) and paste it below."
       update_title: "Plugin version"
       update_unknown: "not connected yet"
       update_current: v => "installed: ${v}"
@@ -100,7 +100,7 @@ widget "server-control" {
       connect_title: "Connection"
       connect_steps: "Three steps: the server address, the certificate (if the server signed it itself) and the token."
       setup_token: "3. Token"
-      token_help: "The token is printed by /omnicontrol token in the server console; it is also in plugins/OmniControl/config.yml. On the phone it is kept encrypted and never lands in the widget file."
+      token_help: "The token is printed by /servercontrol token in the server console; it is also in plugins/ServerControl/config.yml. On the phone it is kept encrypted and never lands in the widget file."
       token_placeholder: "paste the token"
       token_after: "After the token the widget connects by itself."
       settings_help: "The address and fingerprint can be changed here, the token with the button below. The address and fingerprint are kept on the phone."
@@ -198,8 +198,8 @@ widget "server-control" {
       quiet: "all quiet"
       joined: "joined"
       left: "left"
-      reason_kick: "via OmniControl"
-      reason_ban: "via OmniControl"
+      reason_kick: "via Server Control"
+      reason_ban: "via Server Control"
     }
     ru {
       tab_overview: "Обзор"
@@ -259,11 +259,11 @@ widget "server-control" {
       pin_placeholder: "или вставьте отпечаток SHA-256"
 
       first_title: "Сначала поставьте плагин"
-      first_body: "Виджет общается с плагином OmniControl на сервере. Скачайте jar с GitHub, положите в папку plugins/ сервера и перезапустите его."
+      first_body: "Виджет общается с плагином Server Control на сервере. Скачайте jar с GitHub, положите в папку plugins/ сервера и перезапустите его."
       first_download: "скачать плагин с GitHub"
       first_latest: v => "последний релиз: ${v}"
       reconnect_title: "Плагин уже стоит — вставьте токен"
-      reconnect_body: "На сервере уже есть OmniControl, сертификат закреплён. Напечатайте токен командой /omnicontrol token в консоли сервера (он же лежит в plugins/OmniControl/config.yml) и вставьте его ниже."
+      reconnect_body: "На сервере уже есть Server Control, сертификат закреплён. Напечатайте токен командой /servercontrol token в консоли сервера (он же лежит в plugins/ServerControl/config.yml) и вставьте его ниже."
       update_title: "Версия плагина"
       update_unknown: "пока нет связи"
       update_current: v => "установлено: ${v}"
@@ -288,7 +288,7 @@ widget "server-control" {
       connect_title: "Подключение"
       connect_steps: "Три шага: адрес сервера, сертификат (если сервер подписал его сам) и токен."
       setup_token: "3. Токен"
-      token_help: "Токен печатает /omnicontrol token в консоли сервера; он же лежит в plugins/OmniControl/config.yml. На телефоне хранится зашифрованным, в файл виджета не попадает."
+      token_help: "Токен печатает /servercontrol token в консоли сервера; он же лежит в plugins/ServerControl/config.yml. На телефоне хранится зашифрованным, в файл виджета не попадает."
       token_placeholder: "вставьте токен"
       token_after: "После токена виджет подключится сам."
       settings_help: "Адрес и отпечаток можно менять здесь, токен — кнопкой ниже. Адрес и отпечаток хранятся на телефоне."
@@ -386,13 +386,13 @@ widget "server-control" {
       quiet: "пока тихо"
       joined: "зашёл"
       left: "вышел"
-      reason_kick: "из OmniControl"
-      reason_ban: "из OmniControl"
+      reason_kick: "из Server Control"
+      reason_ban: "из Server Control"
     }
   }
 
   // ▸▸ ПОДКЛЮЧЕНИЕ. Адрес можно поменять прямо на телефоне:
-  //    Настройки → «Сервер» → вписать адрес. Плагин OmniControl по умолчанию
+  //    Настройки → «Сервер» → вписать адрес. Плагин Server Control по умолчанию
   //    отдаёт HTTPS на порту 8443, поэтому обычно это
   //      https://192.168.1.50:8443   (домашняя сеть)
   //      https://mc.example.com      (Cloudflare Tunnel, Caddy, Tailscale)
@@ -400,7 +400,7 @@ widget "server-control" {
   let api = "https://mc.example.com"
 
   // ▸▸ СЕРТИФИКАТ. Плагин делает самоподписанный сертификат сам и печатает
-  //    его SHA-256 в консоль сервера (и в plugins/OmniControl/certificate-sha256.txt).
+  //    его SHA-256 в консоль сервера (и в plugins/ServerControl/certificate-sha256.txt).
   //    Отпечаток вводится на телефоне в Настройках, здесь его хранить не нужно.
   //    Пусто = обычный сертификат (Cloudflare, Let's Encrypt, Tailscale).
   state cert = "" persist
@@ -470,7 +470,7 @@ widget "server-control" {
 
   let srv = st.out ?? {}
   let rels = gh != null && gh.ok ? (gh.out ?? []) : []
-  let rel = first(rels.filter(r => len((get(r, "assets", [])).filter(a => startsWith(get(a, "name", ""), "OmniControl-") && endsWith(get(a, "name", ""), ".jar"))) > 0))
+  let rel = first(rels.filter(r => len((get(r, "assets", [])).filter(a => startsWith(get(a, "name", ""), "ServerControl-") && endsWith(get(a, "name", ""), ".jar"))) > 0))
   let latestTag = get(rel ?? {}, "tag_name", "")
   let releaseUrl = get(rel ?? {}, "html_url", "https://github.com/qqq1ew/omnicontrol/releases/latest")
   let curTag = get(srv.api ?? {}, "version", "")

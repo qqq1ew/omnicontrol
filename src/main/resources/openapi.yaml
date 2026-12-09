@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: OmniControl API
+  title: Server Control API
   version: 1.0.0
   description: |
     HTTP/JSON control and monitoring API for a Minecraft server (Paper, Purpur,

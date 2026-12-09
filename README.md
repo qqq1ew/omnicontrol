@@ -1,4 +1,4 @@
-# OmniControl
+# Server Control
 
 HTTP/JSON API и веб-панель для сервера Minecraft (Paper, Spigot, CraftBukkit и
 их форки): управление как через RCON, но с JSON, мониторингом, живым чатом,
@@ -9,8 +9,8 @@ HTTP/JSON API и веб-панель для сервера Minecraft (Paper, Spi
 
 | Файл | Для чего |
 |---|---|
-| `dist/OmniControl-1.0.0.jar` | **универсальный** — Paper, Purpur, Pufferfish, Leaf, Gale, Airplane, Spigot, CraftBukkit; 1.21.x – 26.4 (Java 21) |
-| `dist/OmniControl-1.0.0-paper26.4.jar` | собран точно под API 26.4 (Java 25) |
+| `dist/ServerControl-1.1.0.jar` | **универсальный** — Paper, Purpur, Pufferfish, Leaf, Gale, Airplane, Spigot, CraftBukkit; 1.21.x – 26.4 (Java 21) |
+| `dist/ServerControl-1.1.0-paper26.4.jar` | собран точно под API 26.4 (Java 25) |
 
 Обычно берите первый — он работает и на последней версии, и на Spigot.
 Кладётся в `plugins/` сервера и всё.
@@ -69,7 +69,7 @@ HTTP/JSON API и веб-панель для сервера Minecraft (Paper, Spi
 **HTTPS без настройки**
 
 * при первом запуске плагин **сам делает самоподписанный сертификат** (RSA 2048, 10 лет);
-* держит его в `plugins/OmniControl/keystore.p12`, рядом пишет `certificate.pem` и
+* держит его в `plugins/ServerControl/keystore.p12`, рядом пишет `certificate.pem` и
   `certificate-sha256.txt`;
 * печатает SHA-256 в консоль и показывает в панели и в `/api/v1/status`;
 * HTTPS слушает отдельный порт (по умолчанию **8443**), обычный HTTP на 8734 по
@@ -84,11 +84,11 @@ HTTP/JSON API и веб-панель для сервера Minecraft (Paper, Spi
 
 **Языки**
 
-* сообщения плагина, команды `/omnicontrol`, ошибки API и веб-панель — на языке
+* сообщения плагина, команды `/servercontrol`, ошибки API и веб-панель — на языке
   из `language:` в `config.yml` (`auto` — язык системы, `en`, `ru`…);
 * английский и русский уже внутри jar; любой другой язык добавляется **без
-  пересборки**: скопируйте `plugins/OmniControl/lang/en.yml` в `lang/de.yml`,
-  переведите значения и укажите `language: de` (или `/omnicontrol lang de`);
+  пересборки**: скопируйте `plugins/ServerControl/lang/en.yml` в `lang/de.yml`,
+  переведите значения и укажите `language: de` (или `/servercontrol lang de`);
   недостающие ключи берутся из английского, так что частичный перевод работает;
 * API можно попросить на нужном языке в каждом запросе: `?lang=ru` или
   заголовок `Accept-Language: ru` — виджет на телефоне так и делает;
@@ -128,30 +128,30 @@ HTTP/JSON API и веб-панель для сервера Minecraft (Paper, Spi
    mvn clean package
    ```
 
-2. Скопируйте `dist/OmniControl-1.0.0.jar` в папку `plugins/` сервера.
+2. Скопируйте `dist/ServerControl-1.1.0.jar` в папку `plugins/` сервера.
 3. Перезапустите сервер (или `/reload confirm`, но лучше перезапуск).
 4. В консоли появится:
 
    ```
-   [OmniControl] Generated a new API token (saved to config.yml)
-   [OmniControl] OmniControl 1.0.0 enabled
-   [OmniControl] Dashboard: http://192.168.1.50:8734/
-   [OmniControl] API token: 6oQ...ваш_токен...
+   [Server Control] Generated a new API token (saved to config.yml)
+   [Server Control] Server Control 1.1.0 enabled
+   [Server Control] Dashboard: http://192.168.1.50:8734/
+   [Server Control] API token: 6oQ...ваш_токен...
    ```
 
 5. Откройте панель в браузере: `http://<ip-сервера>:8734/` (или
    `https://<ip-сервера>:8443/`) и вставьте токен.
-   Токен также виден командой `/omnicontrol token`.
+   Токен также виден командой `/servercontrol token`.
 
-Порт меняется в `plugins/OmniControl/config.yml` (`http.port`, `http.tls.port`),
-токен — там же или командой `/omnicontrol token new`.
+Порт меняется в `plugins/ServerControl/config.yml` (`http.port`, `http.tls.port`),
+токен — там же или командой `/servercontrol token new`.
 
 ---
 
 ## Первый запуск: что где лежит
 
 ```
-plugins/OmniControl/
+plugins/ServerControl/
 ├── config.yml               # все настройки (комментарии внутри)
 ├── lang/
 │   ├── en.yml               # английский (кладётся при первом запуске)
@@ -161,8 +161,14 @@ plugins/OmniControl/
 └── certificate-sha256.txt   # его отпечаток: строка с двоеточиями и без
 ```
 
+Если вы обновляетесь со старой версии OmniControl, старую папку
+`plugins/OmniControl` можно не трогать: при первом запуске Server Control
+скопирует из неё `config.yml`, `lang/`, токен и сертификат в
+`plugins/ServerControl/`. Старый jar после этого уберите, чтобы два плагина
+не делили порт. Команда `/omnicontrol` осталась алиасом `/servercontrol`.
+
 Файлы в `lang/` можно править — плагин берёт их вместо встроенных, а
-недостающие ключи добирает из jar. После правки: `/omnicontrol reload`.
+недостающие ключи добирает из jar. После правки: `/servercontrol reload`.
 
 Основное из `config.yml`:
 
@@ -179,7 +185,7 @@ http:
     port: 8443
     bind: "0.0.0.0"          # телефон/сеть; пусто = как http.bind
     names: []                # доп. имена/IP для сертификата
-    keystore: ""             # пусто = plugins/OmniControl/keystore.p12
+    keystore: ""             # пусто = plugins/ServerControl/keystore.p12
     keystore-password: ""    # генерируется сам при первом старте
   allowed-ips: []            # [] = всем, у кого есть токен; можно 10.0.0.0/8
   dashboard: true
@@ -188,7 +194,7 @@ danger:
   allow-op: true             # запретить менять OP через API
 ```
 
-После правки конфига: `/omnicontrol reload` (перезапустит HTTP-слушатель,
+После правки конфига: `/servercontrol reload` (перезапустит HTTP-слушатель,
 буферы чата/логов сохранятся).
 
 ---
@@ -209,7 +215,7 @@ danger:
 Язык панели — селектор в шапке: `auto` берётся из браузера, выбор запоминается
 в cookie. Можно и ссылкой: `http://<ip>:8734/?lang=ru`. Тексты панели лежат в
 тех же `lang/<код>.yml`, что и сообщения плагина, — новый язык появляется в
-селекторе сам после `/omnicontrol reload`.
+селекторе сам после `/servercontrol reload`.
 
 Токен хранится в `localStorage` браузера, так что панель можно повесить на телефон
 как закладку. Панель не требует интернета — только доступ к серверу.
@@ -235,7 +241,7 @@ X-Api-Token: <token>
 Текст ошибок — на языке сервера (`language:` в `config.yml`), но каждый запрос
 может попросить свой: `?lang=ru` или `Accept-Language: ru`. Неизвестный код
 молча откатывается на английский. Список доступных языков — `GET /api/v1/status`
-(поле `languages`) и `/omnicontrol lang`.
+(поле `languages`) и `/servercontrol lang`.
 
 ### Эндпоинты
 
@@ -308,11 +314,11 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/
 curl -N -H "Authorization: Bearer $TOKEN" "$SRV/events?types=chat,join,quit,death"
 ```
 
-Python (только стандартная библиотека — есть готовый клиент `examples/omnicontrol.py`):
+Python (только стандартная библиотека — есть готовый клиент `examples/server_control.py`):
 
 ```python
-from omnicontrol import OmniControl
-mc = OmniControl("http://192.168.1.50:8734", token="...")
+from server_control import ServerControl
+mc = Server Control("http://192.168.1.50:8734", token="...")
 
 print(mc.status()["tps"])
 mc.command("say Привет из Python")
@@ -388,7 +394,7 @@ webhooks:
  "data":{"player":"Steve","message":"привет","type":"chat"}}
 ```
 
-заголовок `X-OmniControl-Secret: <generic.secret>` — чтобы проверить, что это вы.
+заголовок `X-ServerControl-Secret: <generic.secret>` — чтобы проверить, что это вы.
 
 Список событий: `chat`, `command`, `join`, `quit`, `death`, `broadcast`, `*` (всё).
 Вебхуки не блокируют сервер: отправка асинхронная, есть защита от флуда
@@ -423,7 +429,7 @@ API может **всё**: выдавать предметы, банить, ме
 
 4. `http.allowed-ips: ["10.0.0.0/8", "192.168.1.*"]` — доступ только из своей сети.
 
-5. Ротация токена: `/omnicontrol token new` (старый сразу перестаёт работать).
+5. Ротация токена: `/servercontrol token new` (старый сразу перестаёт работать).
 
 6. Опасное выключено по умолчанию: `danger.allow-stop: false`.
    Хотите запретить и OP через API — `danger.allow-op: false`.
@@ -438,7 +444,7 @@ API может **всё**: выдавать предметы, банить, ме
 а по нажатию — полный экран с игроками, мирами, консолью и чатом.
 
 Виджет называется **Server Control** — без названия игры в имени, но сразу
-понятно, что это пульт сервера. Плагин при этом по-прежнему OmniControl.
+понятно, что это пульт сервера. Плагин при этом по-прежнему Server Control.
 
 Файл уже лежит здесь: `~/.config/omalauncher/widgets/41-server-control.owl`.
 Проверить и посмотреть превью: `owl-check ~/.config/omalauncher/widgets/41-server-control.owl`
@@ -472,13 +478,13 @@ http:
 1. Запустите сервер и посмотрите консоль:
 
    ```
-   [OmniControl] Made a self-signed HTTPS certificate in plugins/OmniControl/keystore.p12
-   [OmniControl] HTTPS: https://192.168.1.50:8443/ (certificate made by the plugin)
-   [OmniControl] Certificate SHA-256: 36:EA:48:EE:28:62:7E:38:09:9D:15:B4:DA:FC:17:F1:31:82:7A:C0:E6:AC:E8:AA:C6:7D:77:9F:77:7D:11:BE
+   [Server Control] Made a self-signed HTTPS certificate in plugins/ServerControl/keystore.p12
+   [Server Control] HTTPS: https://192.168.1.50:8443/ (certificate made by the plugin)
+   [Server Control] Certificate SHA-256: 36:EA:48:EE:28:62:7E:38:09:9D:15:B4:DA:FC:17:F1:31:82:7A:C0:E6:AC:E8:AA:C6:7D:77:9F:77:7D:11:BE
    ```
 
-   Тот же отпечаток: `/omnicontrol tls`, файл
-   `plugins/OmniControl/certificate-sha256.txt`, карточка «Помощь» в панели,
+   Тот же отпечаток: `/servercontrol tls`, файл
+   `plugins/ServerControl/certificate-sha256.txt`, карточка «Помощь» в панели,
    поле `tls.fingerprint` в `/api/v1/status`.
 
 2. Пробросьте порт **8443** на роутере на компьютер с сервером (или возьмите
@@ -525,7 +531,7 @@ ingress:
 ```
 
 и `cloudflared tunnel run mc` (как служба — чтобы работало без окна).
-В `plugins/OmniControl/config.yml` при этом оставьте `http.bind: "127.0.0.1"`
+В `plugins/ServerControl/config.yml` при этом оставьте `http.bind: "127.0.0.1"`
 (снаружи виден только туннель) и включите `http.trust-proxy: true`.
 
 ### Вариант 3: свой домен и Caddy
@@ -548,14 +554,14 @@ mc.example.com {
 ### Вариант 5: свой сертификат вместо встроенного
 
 Если есть готовый PKCS12 (например, от Let's Encrypt или корпоративного CA),
-положите его в `plugins/OmniControl/` и укажите:
+положите его в `plugins/ServerControl/` и укажите:
 
 ```yaml
 http:
   tls:
     enabled: true
     port: 8443
-    keystore: "plugins/OmniControl/my.p12"
+    keystore: "plugins/ServerControl/my.p12"
     keystore-password: "…"
 ```
 
@@ -588,7 +594,7 @@ http:
    «не закреплять».
 
 3. **Токен.** «сменить токен» → вставьте токен из
-   `plugins/OmniControl/config.yml` (или `/omnicontrol token`). Токен хранится
+   `plugins/ServerControl/config.yml` (или `/servercontrol token`). Токен хранится
    на телефоне зашифрованным, в файл виджета не попадает.
 
 На первом запуске, пока токена нет, виджет предлагает скачать плагин с GitHub
@@ -620,7 +626,7 @@ mvn clean package
 mvn -Dspigot.api.version=26.4-R0.1-SNAPSHOT -Dmaven.compiler.release=25 clean package
 ```
 
-Результат: `target/OmniControl-1.0.0.jar` (после второй команды — вариант для 26.4).
+Результат: `target/ServerControl-1.1.0.jar` (после второй команды — вариант для 26.4).
 В `dist/` уже лежат обе собранные версии.
 
 Smoke-тест HTTP-слоя без Minecraft-сервера:
@@ -636,8 +642,8 @@ java -cp "tools/out:target/classes:$(cat cp.txt)" SmokeTest
 ## Структура проекта
 
 ```
-src/main/java/dev/omnicontrol/
-├── OmniControlPlugin.java   # главный класс, /omnicontrol, reload
+src/main/java/dev/servercontrol/
+├── ServerControlPlugin.java   # главный класс, /servercontrol, reload
 ├── ApiServer.java           # HTTP+HTTPS-сервер, роутинг, авторизация, SSE
 ├── Tls.java                 # самоподписанный сертификат (BouncyCastle), отпечаток
 ├── Host.java                # то немногое из плагина, что нужно HTTP-слою
@@ -654,7 +660,7 @@ src/main/java/dev/omnicontrol/
 src/main/resources/
 ├── plugin.yml, config.yml, dashboard.html, openapi.yaml
 examples/
-├── omnicontrol.py           # Python-клиент + CLI (стандартная библиотека)
+├── server_control.py           # Python-клиент + CLI (стандартная библиотека)
 └── telegram_bridge.py       # бот: чат сервера ↔ Telegram + команды из Telegram
 widget/
 ├── 41-server-control.owl        # копия виджета для omalauncher (рабочая — на телефоне)
@@ -677,7 +683,7 @@ CraftBukkit 1.21+ подходят.
 **Виджет пишет `the server's certificate isn't the pinned one`** — на телефоне
 закреплён другой отпечаток (сертификат пересоздали или это чужой сервер).
 В «Настройках» нажмите «доверять этому сертификату», если отпечаток совпадает
-с тем, что печатает сервер (`/omnicontrol tls`). Не совпадает — не доверяйте.
+с тем, что печатает сервер (`/servercontrol tls`). Не совпадает — не доверяйте.
 
 **Виджет: «по этому адресу никто не отвечает»** — сервер не запущен, порт 8443
 не проброшен на роутере или закрыт файрволом. Проверьте с компьютера:
@@ -692,7 +698,7 @@ CraftBukkit 1.21+ подходят.
 телефоне). Проверьте `ls ~/.local/bin/server-control-set-address`; без него адрес
 меняется только в строке `let api` файла виджета.
 
-**401 Unauthorized** — токен не тот/пробелы. Проверьте `/omnicontrol token` и что
+**401 Unauthorized** — токен не тот/пробелы. Проверьте `/servercontrol token` и что
 заголовок `Authorization: Bearer <token>` (без лишних кавычек).
 
 **429 Too Many Requests** — сработал лимит `http.rate-limit-per-second`.
@@ -714,7 +720,7 @@ CraftBukkit 1.21+ подходят.
 
 ## Чем это лучше RCON
 
-| | RCON | OmniControl |
+| | RCON | Server Control |
 |---|---|---|
 | Протокол | бинарный, свой | HTTP + JSON |
 | Нужно включать | `enable-rcon`, пароль в `server.properties` | ничего, токен в конфиге плагина |
@@ -802,10 +808,10 @@ RCON при этом можно оставить включённым — пла
    «Unknown command or no permission», а не пустым выводом.
 8. **HTTPS без настройки:** при первом старте плагин сам делает самоподписанный
    сертификат (BouncyCastle внутри jar, RSA 2048, 10 лет, SAN с локальными
-   адресами и `http.tls.names`), хранит PKCS12 в `plugins/OmniControl/keystore.p12`,
+   адресами и `http.tls.names`), хранит PKCS12 в `plugins/ServerControl/keystore.p12`,
    пишет `certificate.pem` и `certificate-sha256.txt`, печатает отпечаток в
    консоль, показывает в панели и в `/status` (`tls.port`, `tls.fingerprint`),
-   а также по `/omnicontrol tls`. HTTP 8734 при этом остаётся.
+   а также по `/servercontrol tls`. HTTP 8734 при этом остаётся.
 9. Smoke-тест HTTP-слоя без Minecraft (`tools/SmokeTest.java`): 26 проверок,
    включая авторизацию, read-only, SSE, аудит, баны/операторов и вывод команд.
 10. Карточка игрока и модерация: эффекты зелий, наигранное время, смерти,
@@ -827,11 +833,11 @@ RCON при этом можно оставить включённым — пла
     фильтром или весь `logs/latest.log`) и `/logs/download-token` — одноразовая
     ссылка на 2 минуты, чтобы виджет скачал лог `curl`-ом без токена в команде;
     в ответе есть `pin: sha256//…` для `--pinnedpubkey` (проверка ключа сервера).
-13. Языки: все сообщения плагина, `/omnicontrol`, ошибок API и веб-панели
+13. Языки: все сообщения плагина, `/servercontrol`, ошибок API и веб-панели
     вынесены в `lang/<код>.yml` (встроены `en` и `ru`, при старте копируются в
-    `plugins/OmniControl/lang/`). Свой язык — просто новый файл, без пересборки;
+    `plugins/ServerControl/lang/`). Свой язык — просто новый файл, без пересборки;
     недостающие ключи берутся из английского. `language: auto` берёт локаль
-    системы, `/omnicontrol lang [код]` переключает и сохраняет. API понимает
+    системы, `/servercontrol lang [код]` переключает и сохраняет. API понимает
     `?lang=` и `Accept-Language` (язык на каждый запрос, без гонок — ThreadLocal),
     панель рендерится на каждом языке с селектором в шапке и cookie, а `/status`
     отдаёт список языков. Виджет просит ошибки на языке телефона через `lang()`.
@@ -896,13 +902,22 @@ RCON при этом можно оставить включённым — пла
     бренда игры, а слово Control было на месте; подпись на плитке без связи —
     «Сервер Контрол». Скрипт адреса теперь `server-control-set-address`,
     логи скачиваются как `server-control-logs-…`. При обновлении со старого
-    файла `41-omnicontrol.owl` адрес сохраняется, а токен и отпечаток
+    файла `41-server-control.owl` адрес сохраняется, а токен и отпечаток
     сертификата нужно ввести заново.
 13. Виджет 1.7.1: адрес проверяется строже — пустой хост, `https://https:`
     и адреса с путём больше не сохраняются (раньше такая опечатка ломала
     запросы и виджет показывал ошибку). Если сертификат уже закреплён, а
     токена нет (например, после переименования файла), виджет пишет
     «Плагин уже стоит — вставьте токен» вместо «Сначала поставьте плагин».
+14. Плагин 1.1.0 переименован в **Server Control**: `plugin.yml` — имя
+    `ServerControl`, класс `dev.servercontrol.ServerControlPlugin`, jar
+    `ServerControl-1.1.0.jar`, папка `plugins/ServerControl`, команда
+    `/servercontrol` (алиасы `sc`, `omnicontrol`, `omni`, `mcctl`).
+    Permission `servercontrol.admin`, старый `omnicontrol.admin` оставлен
+    дочерним. При первом запуске данные из `plugins/OmniControl` копируются
+    в новую папку, поэтому токен и сертификат сохраняются. Виджет 1.8
+    обновлён под новые имена, `/servercontrol token` и
+    `plugins/ServerControl`; проверка обновлений ищет `ServerControl-*.jar`.
 
 ---
 

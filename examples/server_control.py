@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-OmniControl — Python-клиент и CLI для плагина OmniControl (Minecraft/Paper).
+Server Control — Python-клиент и CLI для плагина Server Control (Minecraft/Paper).
 Только стандартная библиотека: ничего ставить не нужно.
 
 Использование как библиотеки:
 
-    from omnicontrol import OmniControl
-    mc = OmniControl("http://192.168.1.50:8734", token="...")
+    from server_control import ServerControl
+    mc = ServerControl("http://192.168.1.50:8734", token="...")
     print(mc.status()["tps"])
     print(mc.command("list")["output"])
     for event in mc.stream(types=["chat", "join", "quit"]):
@@ -14,16 +14,16 @@ OmniControl — Python-клиент и CLI для плагина OmniControl (Mi
 
 Как CLI:
 
-    export OMNICONTROL_URL=http://192.168.1.50:8734
-    export OMNICONTROL_TOKEN=...
-    python3 omnicontrol.py status
-    python3 omnicontrol.py players
-    python3 omnicontrol.py cmd "say привет"
-    python3 omnicontrol.py chat 30
-    python3 omnicontrol.py watch chat,join,quit
-    python3 omnicontrol.py kick Steve "АФК"
-    python3 omnicontrol.py ban Steve "Читерство"
-    python3 omnicontrol.py whitelist add Steve
+    export SERVER_CONTROL_URL=http://192.168.1.50:8734
+    export SERVER_CONTROL_TOKEN=...
+    python3 server_control.py status
+    python3 server_control.py players
+    python3 server_control.py cmd "say привет"
+    python3 server_control.py chat 30
+    python3 server_control.py watch chat,join,quit
+    python3 server_control.py kick Steve "АФК"
+    python3 server_control.py ban Steve "Читерство"
+    python3 server_control.py whitelist add Steve
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ import urllib.request
 DEFAULT_TIMEOUT = 20
 
 
-class OmniError(RuntimeError):
+class ServerControlError(RuntimeError):
     """Ответ API с кодом ошибки."""
 
     def __init__(self, status: int, message: str):
@@ -48,7 +48,7 @@ class OmniError(RuntimeError):
         self.message = message
 
 
-class OmniControl:
+class ServerControl:
     def __init__(self, base_url: str, token: str, timeout: int = DEFAULT_TIMEOUT):
         base_url = base_url.rstrip("/")
         if base_url.endswith("/api/v1"):
@@ -70,7 +70,7 @@ class OmniControl:
         headers = {
             "Authorization": "Bearer " + self.token,
             "Accept": "application/json",
-            "User-Agent": "OmniControl-Python/1.0",
+            "User-Agent": "ServerControl-Python/1.0",
         }
         if body is not None:
             data = json.dumps(body).encode("utf-8")
@@ -85,9 +85,9 @@ class OmniControl:
                 message = json.loads(payload).get("error", payload)
             except Exception:
                 message = payload or error.reason
-            raise OmniError(error.code, str(message)) from None
+            raise ServerControlError(error.code, str(message)) from None
         except urllib.error.URLError as error:
-            raise OmniError(0, f"cannot reach {url}: {error.reason}") from None
+            raise ServerControlError(0, f"cannot reach {url}: {error.reason}") from None
         if raw:
             return payload
         return json.loads(payload) if payload else {}
@@ -256,17 +256,17 @@ class OmniControl:
 # ------------------------------------------------------------------ CLI
 
 
-def _client() -> OmniControl:
-    url = os.environ.get("OMNICONTROL_URL") or os.environ.get("MC_API_URL")
-    token = os.environ.get("OMNICONTROL_TOKEN") or os.environ.get("MC_API_TOKEN")
+def _client() -> ServerControl:
+    url = os.environ.get("SERVER_CONTROL_URL") or os.environ.get("MC_API_URL")
+    token = os.environ.get("SERVER_CONTROL_TOKEN") or os.environ.get("MC_API_TOKEN")
     if not url or not token:
-        print("Задайте OMNICONTROL_URL и OMNICONTROL_TOKEN в окружении.", file=sys.stderr)
+        print("Задайте SERVER_CONTROL_URL и SERVER_CONTROL_TOKEN в окружении.", file=sys.stderr)
         sys.exit(2)
-    return OmniControl(url, token)
+    return ServerControl(url, token)
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(description="OmniControl CLI")
+    parser = argparse.ArgumentParser(description="Server Control CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("status", help="статус сервера")
@@ -389,7 +389,7 @@ def main(argv: list[str]) -> int:
         else:
             parser.print_help()
             return 2
-    except OmniError as error:
+    except ServerControlError as error:
         print(f"Ошибка: {error}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OmniControl</title>
+<title>Server Control</title>
 <style>
   :root {
     --bg: #0e1116;
@@ -197,7 +197,7 @@
 
 <div id="login" class="login">
   <form class="login-card" id="loginForm" autocomplete="off">
-    <h1>OmniControl</h1>
+    <h1>Server Control</h1>
     <p>{{h:dash_login_text}}</p>
     <input id="tokenInput" type="password" placeholder="{{t:dash_token_placeholder}}" spellcheck="false">
     <div class="err" id="loginError"></div>
@@ -209,7 +209,7 @@
   <aside>
     <div class="brand">
       <div class="logo">O</div>
-      <div><b>OmniControl</b><small id="brandSub">Paper server</small></div>
+      <div><b>Server Control</b><small id="brandSub">Paper server</small></div>
     </div>
     <button class="nav-btn active" data-view="overview"><span class="ico">▦</span> {{t:dash_nav_overview}}</button>
     <button class="nav-btn" data-view="console"><span class="ico">›_</span> {{t:dash_nav_console}}</button>
@@ -1006,7 +1006,7 @@ async function downloadLogs(source) {
     const match = disposition.match(/filename="([^"]+)"/);
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = match ? match[1] : "omnicontrol-logs.txt";
+    link.download = match ? match[1] : "server-control-logs.txt";
     document.body.appendChild(link);
     link.click();
     link.remove();

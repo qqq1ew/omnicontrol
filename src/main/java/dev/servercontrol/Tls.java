@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import org.bouncycastle.asn1.x500.X500Name;
 import org.bouncycastle.asn1.x500.X500NameBuilder;
@@ -50,7 +50,7 @@ import java.util.logging.Logger;
  *
  * <p>Paper servers rarely have a domain and a certificate of their own, and the omalauncher
  * widget can only send its token over HTTPS. So on first start the plugin creates a self-signed
- * certificate (10 years, RSA 2048), keeps it in {@code plugins/OmniControl/keystore.p12}, prints
+ * certificate (10 years, RSA 2048), keeps it in {@code plugins/ServerControl/keystore.p12}, prints
  * its SHA-256 and writes it beside the keystore. The phone trusts exactly that certificate by
  * its fingerprint ({@code pin:} in the widget).</p>
  */
@@ -139,10 +139,10 @@ public final class Tls {
         generator.initialize(2048, new SecureRandom());
         KeyPair keyPair = generator.generateKeyPair();
 
-        String commonName = names.isEmpty() ? "OmniControl" : names.get(0);
+        String commonName = names.isEmpty() ? "Server Control" : names.get(0);
         X500Name subject = new X500NameBuilder(BCStyle.INSTANCE)
                 .addRDN(BCStyle.CN, commonName)
-                .addRDN(BCStyle.O, "OmniControl")
+                .addRDN(BCStyle.O, "Server Control")
                 .build();
 
         Instant now = Instant.now();

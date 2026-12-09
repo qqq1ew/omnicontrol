@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -15,7 +15,7 @@ public final class Settings {
     public String token = "";
     public String readonlyToken = "";
 
-    /** auto = the machine's locale; a code such as ru picks plugins/OmniControl/lang/ru.yml. */
+    /** auto = the machine's locale; a code such as ru picks plugins/ServerControl/lang/ru.yml. */
     public String language = "auto";
 
     public boolean httpEnabled = true;

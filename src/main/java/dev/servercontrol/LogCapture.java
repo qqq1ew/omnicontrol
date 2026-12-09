@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
@@ -27,7 +27,7 @@ public final class LogCapture {
     public static LogCapture install(State state, SseHub hub, Settings settings) {
         try {
             LogCapture capture = new LogCapture(state, hub, Level.toLevel(settings.logLevel, Level.INFO).intLevel());
-            AbstractAppender appender = new AbstractAppender("OmniControlConsole", null, null, false, Property.EMPTY_ARRAY) {
+            AbstractAppender appender = new AbstractAppender("ServerControlConsole", null, null, false, Property.EMPTY_ARRAY) {
                 @Override
                 public void append(LogEvent event) {
                     capture.accept(event);
@@ -40,7 +40,7 @@ public final class LogCapture {
             capture.appender = appender;
             return capture;
         } catch (Throwable t) {
-            java.util.logging.Logger.getLogger("OmniControl").warning("Console log capture is unavailable: " + t);
+            java.util.logging.Logger.getLogger("Server Control").warning("Console log capture is unavailable: " + t);
             return null;
         }
     }

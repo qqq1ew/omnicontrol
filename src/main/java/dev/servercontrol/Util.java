@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import java.net.InetAddress;
 import java.net.NetworkInterface;

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Мост Telegram ↔ Minecraft через OmniControl.
+Мост Telegram ↔ Minecraft через Server Control.
 
 * весь чат/входы/выходы/смерти сервера уходят в Telegram;
 * сообщения из Telegram отправляются в чат сервера;
@@ -8,8 +8,8 @@
 
 Настройка:
     pip install --upgrade pip   # необязательно, зависимостей нет
-    export OMNICONTROL_URL=http://127.0.0.1:8734
-    export OMNICONTROL_TOKEN=...        # полный токен (нужен для команд)
+    export SERVER_CONTROL_URL=http://127.0.0.1:8734
+    export SERVER_CONTROL_TOKEN=...        # полный токен (нужен для команд)
     export TELEGRAM_BOT_TOKEN=123:AA...
     export TELEGRAM_CHAT_ID=-1001234567890   # ваш чат/группа
     python3 telegram_bridge.py
@@ -29,18 +29,18 @@ import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from omnicontrol import OmniControl, OmniError  # noqa: E402
+from server_control import ServerControl, ServerControlError  # noqa: E402
 
 BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
-API_URL = os.environ.get("OMNICONTROL_URL", "http://127.0.0.1:8734")
-API_TOKEN = os.environ.get("OMNICONTROL_TOKEN", "")
+API_URL = os.environ.get("SERVER_CONTROL_URL", "http://127.0.0.1:8734")
+API_TOKEN = os.environ.get("SERVER_CONTROL_TOKEN", "")
 
 if not BOT_TOKEN or not CHAT_ID or not API_TOKEN:
-    print("Нужны TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID и OMNICONTROL_TOKEN", file=sys.stderr)
+    print("Нужны TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID и SERVER_CONTROL_TOKEN", file=sys.stderr)
     raise SystemExit(2)
 
-mc = OmniControl(API_URL, API_TOKEN)
+mc = ServerControl(API_URL, API_TOKEN)
 TG = f"https://api.telegram.org/bot{BOT_TOKEN}"
 ALLOWED_CHATS = {str(CHAT_ID)}
 
@@ -130,7 +130,7 @@ def telegram_to_server():
                 continue
             try:
                 handle_message(text)
-            except OmniError as error:
+            except ServerControlError as error:
                 send(f"Ошибка: {error}")
             except Exception as error:  # noqa: BLE001
                 send(f"Ошибка: {error}")

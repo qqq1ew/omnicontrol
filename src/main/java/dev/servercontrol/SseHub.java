@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -26,7 +26,7 @@ public final class SseHub implements AutoCloseable {
     public static final Set<String> KNOWN_TYPES = Set.of(
             "chat", "command", "join", "quit", "death", "log", "status", "audit", "console");
 
-    private static final Logger LOG = Logger.getLogger("OmniControl");
+    private static final Logger LOG = Logger.getLogger("Server Control");
 
     public static final class Subscriber {
         private final String id;
@@ -91,7 +91,7 @@ public final class SseHub implements AutoCloseable {
     public SseHub(int maxSubscribers) {
         this.maxSubscribers = maxSubscribers;
         this.executor = Executors.newSingleThreadScheduledExecutor(r -> {
-            Thread t = new Thread(r, "OmniControl-SSE");
+            Thread t = new Thread(r, "ServerControl-SSE");
             t.setDaemon(true);
             return t;
         });

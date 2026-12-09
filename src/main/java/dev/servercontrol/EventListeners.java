@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import com.google.gson.JsonObject;
 import org.bukkit.Bukkit;
@@ -38,7 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class EventListeners implements Listener {
 
-    private final OmniControlPlugin plugin;
+    private final ServerControlPlugin plugin;
     private final State state;
     /** Block breaks in the last second, per player, for the nuker check. */
     private final Map<UUID, Deque<Long>> breaks = new ConcurrentHashMap<>();
@@ -46,7 +46,7 @@ public final class EventListeners implements Listener {
     private final Map<UUID, Deque<Double>> angles = new ConcurrentHashMap<>();
     private static final int ANGLE_SAMPLES = 5;
 
-    public EventListeners(OmniControlPlugin plugin) {
+    public EventListeners(ServerControlPlugin plugin) {
         this.plugin = plugin;
         this.state = plugin.state();
     }

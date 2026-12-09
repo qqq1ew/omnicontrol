@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import java.nio.file.Path;
 import java.util.logging.Logger;
@@ -17,7 +17,7 @@ public interface Host {
 
     void reload();
 
-    /** {@code plugins/OmniControl}, where the HTTPS keystore is made. */
+    /** {@code plugins/ServerControl}, where the HTTPS keystore is made. */
     Path dataFolder();
 
     /** Whether HTTPS is running and has a certificate. */

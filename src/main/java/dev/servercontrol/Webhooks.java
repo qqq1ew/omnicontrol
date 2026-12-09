@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import com.google.gson.JsonObject;
 
@@ -153,9 +153,9 @@ public final class Webhooks {
                     .uri(URI.create(url))
                     .timeout(Duration.ofSeconds(10))
                     .header("Content-Type", "application/json")
-                    .header("User-Agent", "OmniControl");
+                    .header("User-Agent", "Server Control");
             if (target.equals("generic") && config.generic.secret != null && !config.generic.secret.isBlank()) {
-                builder.header("X-OmniControl-Secret", config.generic.secret);
+                builder.header("X-ServerControl-Secret", config.generic.secret);
             }
             request = builder.POST(HttpRequest.BodyPublishers.ofString(payload.toString(), StandardCharsets.UTF_8)).build();
         } catch (Exception e) {

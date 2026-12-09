@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;

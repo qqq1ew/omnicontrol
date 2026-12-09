@@ -4,11 +4,11 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>dev.omnicontrol</groupId>
-  <artifactId>omnicontrol</artifactId>
-  <version>1.0.0</version>
+  <groupId>dev.servercontrol</groupId>
+  <artifactId>server-control</artifactId>
+  <version>1.1.0</version>
   <packaging>jar</packaging>
-  <name>OmniControl</name>
+  <name>ServerControl</name>
   <description>HTTP/JSON control, monitoring and chat API for Paper, Spigot and CraftBukkit servers (RCON-like, without RCON)</description>
 
   <properties>
@@ -66,7 +66,7 @@
   </dependencies>
 
   <build>
-    <finalName>OmniControl-${project.version}</finalName>
+    <finalName>ServerControl-${project.version}</finalName>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

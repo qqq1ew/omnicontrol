@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 /**
  * Exception that maps directly to an HTTP status code.

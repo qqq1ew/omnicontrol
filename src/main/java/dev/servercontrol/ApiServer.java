@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -308,7 +308,7 @@ public final class ApiServer implements AutoCloseable {
 
     public void start() throws Exception {
         executor = Executors.newCachedThreadPool(r -> {
-            Thread thread = new Thread(r, "OmniControl-HTTP");
+            Thread thread = new Thread(r, "ServerControl-HTTP");
             thread.setDaemon(true);
             return thread;
         });
@@ -327,7 +327,7 @@ public final class ApiServer implements AutoCloseable {
             } catch (Exception e) {
                 tls = null;
                 host.logger().severe("HTTPS is off: " + e.getMessage());
-                host.logger().severe("Plain HTTP keeps working; delete plugins/OmniControl/keystore.p12 to have a new certificate made");
+                host.logger().severe("Plain HTTP keeps working; delete plugins/ServerControl/keystore.p12 to have a new certificate made");
             }
         }
 
@@ -357,7 +357,7 @@ public final class ApiServer implements AutoCloseable {
         return x.equals(y);
     }
 
-    /** {@code plugins/OmniControl/keystore.p12} unless config.yml names another file. */
+    /** {@code plugins/ServerControl/keystore.p12} unless config.yml names another file. */
     private java.nio.file.Path keystorePath() {
         java.nio.file.Path folder = host.dataFolder();
         String name = settings.keystore == null ? "" : settings.keystore.trim();
@@ -429,7 +429,7 @@ public final class ApiServer implements AutoCloseable {
 
     private void registerRoutes() {
         get("/api/v1", ctx -> Json.obj(
-                "name", "OmniControl",
+                "name", "Server Control",
                 "version", host.version(),
                 "server", host.serverName(),
                 "auth", "Send 'Authorization: Bearer <token>' or '?token=<token>'",
@@ -813,7 +813,7 @@ public final class ApiServer implements AutoCloseable {
 
             Role role = authenticate(exchange);
             if (role == Role.NONE) {
-                exchange.getResponseHeaders().set("WWW-Authenticate", "Bearer realm=\"OmniControl\"");
+                exchange.getResponseHeaders().set("WWW-Authenticate", "Bearer realm=\"Server Control\"");
                 throw new ApiException(401, Lang.tr("api_no_token_hint"));
             }
 

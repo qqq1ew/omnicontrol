@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
@@ -13,14 +13,14 @@ import java.util.logging.Level;
  */
 public final class MetricsCollector {
 
-    private final OmniControlPlugin plugin;
+    private final ServerControlPlugin plugin;
     private final State state;
     private BukkitTask task;
     private long lastHeavySample;
     private int entities;
     private int chunks;
 
-    public MetricsCollector(OmniControlPlugin plugin) {
+    public MetricsCollector(ServerControlPlugin plugin) {
         this.plugin = plugin;
         this.state = plugin.state();
     }

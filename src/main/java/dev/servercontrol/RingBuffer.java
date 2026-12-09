@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

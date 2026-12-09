@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;

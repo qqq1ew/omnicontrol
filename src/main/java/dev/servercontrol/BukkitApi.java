@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -31,10 +31,10 @@ import java.util.Locale;
  */
 public final class BukkitApi implements Api {
 
-    private final OmniControlPlugin plugin;
+    private final ServerControlPlugin plugin;
     private final State state;
 
-    public BukkitApi(OmniControlPlugin plugin, State state) {
+    public BukkitApi(ServerControlPlugin plugin, State state) {
         this.plugin = plugin;
         this.state = state;
     }
@@ -288,7 +288,7 @@ public final class BukkitApi implements Api {
     @Override
     public void ban(String name, String reason) {
         Sync.run(() -> {
-            Bukkit.getBanList(BanList.Type.NAME).addBan(name, reason, (Date) null, "OmniControl");
+            Bukkit.getBanList(BanList.Type.NAME).addBan(name, reason, (Date) null, "Server Control");
             Player online = Bukkit.getPlayerExact(name);
             if (online != null) {
                 online.kickPlayer(reason);

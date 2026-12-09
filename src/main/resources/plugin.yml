@@ -1,23 +1,28 @@
-name: OmniControl
+name: ServerControl
 version: '${project.version}'
-main: dev.omnicontrol.OmniControlPlugin
+main: dev.servercontrol.ServerControlPlugin
 api-version: '1.21'
-authors: [OmniControl]
+authors: [ServerControl]
 description: HTTP/JSON API for full server control, monitoring and chat (RCON-like, no extra port config)
-website: https://example.invalid/omnicontrol
+website: https://github.com/qqq1ew/omnicontrol
 commands:
-  omnicontrol:
-    description: OmniControl admin command
+  servercontrol:
+    description: Server Control admin command
     usage: |
-      /omnicontrol status - show API state and URL
-      /omnicontrol url - print the dashboard URL
-      /omnicontrol token [show|new] - show or rotate the API token
-      /omnicontrol who - list online players
-      /omnicontrol test - run a self test of the API
-      /omnicontrol reload - reload config.yml
-    aliases: [omni, mcctl]
-    permission: omnicontrol.admin
+      /servercontrol status - show API state and URL
+      /servercontrol url - print the dashboard URL
+      /servercontrol token [show|new] - show or rotate the API token
+      /servercontrol who - list online players
+      /servercontrol test - run a self test of the API
+      /servercontrol reload - reload config.yml
+    aliases: [sc, omnicontrol, omni, mcctl]
+    permission: servercontrol.admin
 permissions:
-  omnicontrol.admin:
-    description: Use /omnicontrol and manage the API
+  servercontrol.admin:
+    description: Use /servercontrol and manage the API
     default: op
+  omnicontrol.admin:
+    description: Legacy alias for servercontrol.admin
+    default: op
+    children:
+      servercontrol.admin: true

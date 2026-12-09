@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -25,7 +25,7 @@ import java.util.logging.Logger;
  * dashboard, in one file per language.
  *
  * <p>English and Russian ship inside the jar. Every other language is a
- * {@code plugins/OmniControl/lang/<code>.yml} file a server owner writes by copying
+ * {@code plugins/ServerControl/lang/<code>.yml} file a server owner writes by copying
  * {@code en.yml} and translating the values; nothing needs rebuilding. A file in
  * that folder wins over the bundled one, good for changing a wording without a
  * new jar. The config's {@code language} is {@code auto} (the machine's locale),

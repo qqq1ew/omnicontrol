@@ -1,4 +1,4 @@
-package dev.omnicontrol;
+package dev.servercontrol;
 
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
