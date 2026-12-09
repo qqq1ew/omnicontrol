@@ -1,5 +1,5 @@
 #!/bin/sh
-# OmniControl widget: change the server address.
+# Server Control widget: change the server address.
 #
 # The launcher only lets a widget send its token to a host written out in the
 # widget's file, so the address cannot come from a state typed on the phone.
@@ -9,18 +9,18 @@
 #
 # The launcher reloads the file on its own within a second.
 #
-#   omnicontrol-set-address https://192.168.1.50:8443
+#   server-control-set-address https://192.168.1.50:8443
 #
-# The widget is found through $OMNICONTROL_WIDGET, or it is the one named
-# 41-omnicontrol.owl in the launcher's widgets folder.
+# The widget is found through $SERVER_CONTROL_WIDGET, or it is the one named
+# 41-server-control.owl in the launcher's widgets folder.
 
 set -eu
 
 new="${1:-}"
-file="${OMNICONTROL_WIDGET:-$HOME/.config/omalauncher/widgets/41-omnicontrol.owl}"
+file="${SERVER_CONTROL_WIDGET:-${OMNICONTROL_WIDGET:-$HOME/.config/omalauncher/widgets/41-server-control.owl}}"
 
 if [ -z "$new" ]; then
-    echo "usage: omnicontrol-set-address https://host[:port]" >&2
+    echo "usage: server-control-set-address https://host[:port]" >&2
     exit 2
 fi
 

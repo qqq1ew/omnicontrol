@@ -1,16 +1,20 @@
-# Виджет OmniControl
+# Виджет Server Control
 
-Виджет для домашнего экрана omalauncher: плитка 3×3 с TPS, MSPT, CPU, памятью,
+Виджет **Server Control** для домашнего экрана omalauncher: плитка 3×3 с TPS, MSPT, CPU, памятью,
 игроками и аптаймом, а по нажатию — экран с обзором, игроками, мирами, логами,
 модерацией, консолью и настройками. Если сервер заметил у игрока что-то
 похожее на чит (слишком дальний удар, удар в спину или сквозь блок, слишком
 быстрое ломание блоков), рядом с ником стоит ⚠, а в карточке — строка
 «возможен чит» с подробностями. Это только отметка: плагин никого не банит.
 
+Виджет называется **Server Control** и не использует название игры в имени:
+слово Control показывает, что это управление сервером, а сам плагин на сервере
+по-прежнему называется OmniControl.
+
 Во вкладке «Логи» есть кнопки «скачать» и «весь latest.log»: виджет просит
 у плагина одноразовую ссылку (живёт 2 минуты, срабатывает один раз), а `curl`
 забирает файл по HTTPS с проверкой ключа сервера и кладёт его открытым текстом
-в память телефона — `/sdcard/Download/omnicontrol-logs-….log`. Токен в команду
+в память телефона — `/sdcard/Download/server-control-logs-….log`. Токен в команду
 не попадает. Шифрование — только на время передачи (TLS); на телефоне и на
 сервере файл обычный, читаемый.
 
@@ -19,8 +23,8 @@
 
 | Здесь | На телефоне |
 |---|---|
-| `41-omnicontrol.owl` | `~/.config/omalauncher/widgets/41-omnicontrol.owl` |
-| `omnicontrol-set-address` | `~/.local/bin/omnicontrol-set-address` |
+| `41-server-control.owl` | `~/.config/omalauncher/widgets/41-server-control.owl` |
+| `server-control-set-address` | `~/.local/bin/server-control-set-address` |
 
 ## Язык
 
@@ -51,15 +55,15 @@
 При правке виджета меняйте файл на телефоне, потом копируйте сюда:
 
 ```bash
-cp ~/.config/omalauncher/widgets/41-omnicontrol.owl widget/
-cp ~/.local/bin/omnicontrol-set-address widget/
+cp ~/.config/omalauncher/widgets/41-server-control.owl widget/
+cp ~/.local/bin/server-control-set-address widget/
 ```
 
 ## Установка на телефон
 
 ```bash
-install -Dm755 widget/omnicontrol-set-address ~/.local/bin/omnicontrol-set-address
-cp widget/41-omnicontrol.owl ~/.config/omalauncher/widgets/
+install -Dm755 widget/server-control-set-address ~/.local/bin/server-control-set-address
+cp widget/41-server-control.owl ~/.config/omalauncher/widgets/
 ```
 
 Затем откройте виджет → «Настройки»:
@@ -81,7 +85,7 @@ cp widget/41-omnicontrol.owl ~/.config/omalauncher/widgets/
 В owl `secret` (токен) можно отправить только на хост, записанный в файле
 виджета **литералом**: `pin:` может быть состоянием, а хост — нет. Поэтому
 адрес из поля ввода нельзя подставить в URL напрямую. Виджет вызывает
-`omnicontrol-set-address`, который меняет ровно одну строку
+`server-control-set-address`, который меняет ровно одну строку
 
 ```owl
   let api = "https://192.168.1.50:8443"
@@ -93,5 +97,5 @@ cp widget/41-omnicontrol.owl ~/.config/omalauncher/widgets/
 
 ```bash
 cd ~/.config/omalauncher/widgets
-owl-check 41-omnicontrol.owl
+owl-check 41-server-control.owl
 ```

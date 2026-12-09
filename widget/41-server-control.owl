@@ -1,10 +1,10 @@
-widget "omnicontrol" {
+widget "server-control" {
   size: 3x3
   minSize: 3x3
 
   meta {
-    description: "OmniControl — Minecraft server from your phone: TPS, players, memory, worlds and console · Сервер Minecraft с телефона"
-    version: "1.6"
+    description: "Server Control — game server from your phone: TPS, players, memory, worlds and console · Управление сервером с телефона"
+    version: "1.7"
     license: "MIT"
     category: "games"
     owl: 24
@@ -83,6 +83,7 @@ widget "omnicontrol" {
       update_download: "download the update"
       update_failed: "GitHub did not answer — the check will retry later"
 
+      tile_title: "Server Control"
       tile_subtitle: "TPS, players, worlds and console"
       tile_connect: "tap to connect"
       err_token: "wrong token"
@@ -268,6 +269,7 @@ widget "omnicontrol" {
       update_download: "скачать обновление"
       update_failed: "GitHub не ответил — проверка повторится позже"
 
+      tile_title: "Сервер Контрол"
       tile_subtitle: "TPS, игроки, миры и консоль"
       tile_connect: "нажми, чтобы подключить"
       err_token: "токен неверный"
@@ -451,13 +453,13 @@ widget "omnicontrol" {
 
   // Кнопка «скачать» получает одноразовую ссылку (токен в команду не попадает),
   // а curl забирает файл по HTTPS с проверкой ключа сервера и кладёт его
-  // в память телефона открытым текстом: /sdcard/Download/omnicontrol-logs-….log
+  // в память телефона открытым текстом: /sdcard/Download/server-control-logs-….log
   on dl {
     if value.ok {
       let code = get(value.out ?? {}, "code", "")
       let key = get(value.out ?? {}, "pin", "")
       if code != "" {
-        run("curl -fsS --connect-timeout 10 -m 25 " + (certpin == null || key == "" ? "" : "-k --pinnedpubkey " + sh(key) + " ") + "-o /sdcard/Download/omnicontrol-logs-$(date +%F_%H-%M-%S).log " + sh("${api}/api/v1/logs/download/${enc(code)}") + " || omalauncher notify OmniControl ${sh(str.notify_log_failed)}")
+        run("curl -fsS --connect-timeout 10 -m 25 " + (certpin == null || key == "" ? "" : "-k --pinnedpubkey " + sh(key) + " ") + "-o /sdcard/Download/server-control-logs-$(date +%F_%H-%M-%S).log " + sh("${api}/api/v1/logs/download/${enc(code)}") + " || omalauncher notify ${sh("Server Control")} ${sh(str.notify_log_failed)}")
       }
     }
   }
@@ -526,7 +528,7 @@ widget "omnicontrol" {
           adr = startsWith(adr, "http://") ? "https://" + sub(adr, 7) : adr
           adr = startsWith(adr, "https://") ? adr : "https://" + adr
           if len(adr) > 9 && !contains(adr, " ") {
-            run("~/.local/bin/omnicontrol-set-address ${sh(adr)}")
+            run("~/.local/bin/server-control-set-address ${sh(adr)}")
             addrok = 1
           } else {
             addrok = -1
@@ -543,7 +545,7 @@ widget "omnicontrol" {
             adr = startsWith(adr, "http://") ? "https://" + sub(adr, 7) : adr
             adr = startsWith(adr, "https://") ? adr : "https://" + adr
             if len(adr) > 9 && !contains(adr, " ") {
-              run("~/.local/bin/omnicontrol-set-address ${sh(adr)}")
+              run("~/.local/bin/server-control-set-address ${sh(adr)}")
               addrok = 1
             } else {
               addrok = -1
@@ -606,7 +608,7 @@ widget "omnicontrol" {
       gap: 6
       align: center
       Text { text: "●"; fontSize: 13; color: token == null || st == null ? muted : good ? green : red }
-      Text { text: srv.server.name ?? "OmniControl"; style: body; bold: true; weight: 1; maxLines: 1 }
+      Text { text: srv.server.name ?? str.tile_title; style: body; bold: true; weight: 1; maxLines: 1 }
       Text { text: good ? srv.server.minecraftVersion ?? "" : ""; style: small; color: muted; maxLines: 1 }
     }
 
@@ -670,7 +672,7 @@ widget "omnicontrol" {
   }
 
   screen {
-    title: "OmniControl"
+    title: str.tile_title
 
     Column {
       gap: 8
