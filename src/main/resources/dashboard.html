@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="{{lang_code}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OmniControl</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --bg-2: #151a22;
+    --bg-3: #1c232e;
+    --line: #26303d;
+    --text: #e6edf3;
+    --muted: #8b98a8;
+    --green: #3fb950;
+    --yellow: #d29922;
+    --red: #f85149;
+    --blue: #4493f8;
+    --purple: #a371f7;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+  a { color: var(--blue); }
+
+  /* ---------- login ---------- */
+  .login {
+    min-height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: radial-gradient(1000px 600px at 50% -10%, #1b2735 0%, var(--bg) 60%);
+  }
+  .login-card {
+    width: min(420px, 100%);
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.45);
+  }
+  .login-card h1 { margin: 0 0 4px; font-size: 22px; }
+  .login-card p { margin: 0 0 20px; color: var(--muted); }
+  .login-card input { width: 100%; margin-bottom: 12px; }
+  .login-card .err { color: var(--red); min-height: 20px; font-size: 13px; }
+
+  /* ---------- layout ---------- */
+  #app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  aside {
+    background: var(--bg-2);
+    border-right: 1px solid var(--line);
+    padding: 18px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; }
+  .brand .logo {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, #3fb950, #4493f8);
+    display: grid; place-items: center; font-weight: 700; color: #05121f;
+  }
+  .brand b { font-size: 15px; }
+  .brand small { display: block; color: var(--muted); font-size: 11px; }
+  .nav-btn {
+    display: flex; align-items: center; gap: 10px;
+    background: transparent; border: 0; border-radius: 8px;
+    padding: 9px 10px; text-align: left; color: var(--muted); width: 100%;
+  }
+  .nav-btn:hover { background: var(--bg-3); color: var(--text); }
+  .nav-btn.active { background: var(--bg-3); color: var(--text); box-shadow: inset 2px 0 0 var(--green); }
+  .nav-btn .ico { width: 18px; text-align: center; }
+  .side-foot { margin-top: auto; padding: 10px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--line); }
+
+  main { padding: 18px 22px 40px; min-width: 0; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 19px; }
+  .conn { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+  .conn select.lang-select { padding: 3px 6px; font-size: 12px; border-radius: 6px; background: transparent; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--green); box-shadow: 0 0 10px rgba(63,185,80,.7); }
+  .dot.bad { background: var(--red); }
+
+  /* ---------- cards ---------- */
+  .grid { display: grid; gap: 14px; }
+  .cards { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .card {
+    background: var(--bg-2); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 14px 16px;
+  }
+  .card .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .card .value { font-size: 26px; font-weight: 650; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .card .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .value.good { color: var(--green); }
+  .value.warn { color: var(--yellow); }
+  .value.bad { color: var(--red); }
+  .charts { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 14px; }
+  .chart-card h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
+  canvas { width: 100%; height: 90px; display: block; }
+
+  /* ---------- tables ---------- */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--bg-3); }
+  td.num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- controls ---------- */
+  input, select {
+    background: var(--bg-3); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 10px; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--blue); }
+  .btn {
+    background: var(--bg-3); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7px 12px; color: var(--text);
+  }
+  .btn:hover { border-color: #3a4656; background: #222b37; }
+  .btn.small { padding: 4px 9px; font-size: 12px; }
+  .btn.primary { background: #1f6feb; border-color: #1f6feb; }
+  .btn.primary:hover { background: #2b7cf5; }
+  .btn.danger { color: #ffb4ae; border-color: #5b2320; background: #2a1616; }
+  .btn.danger:hover { background: #3a1d1c; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .spacer { flex: 1; }
+
+  /* ---------- console / chat / logs ---------- */
+  .console-grid { grid-template-columns: 1.4fr 1fr; align-items: start; }
+  @media (max-width: 980px) {
+    #app { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; flex-direction: row; flex-wrap: wrap; }
+    .brand { padding-bottom: 4px; }
+    .side-foot { display: none; }
+    .console-grid { grid-template-columns: 1fr; }
+  }
+  .stream {
+    background: #0a0d12; border: 1px solid var(--line); border-radius: var(--radius);
+    height: 420px; overflow-y: auto; padding: 12px 14px;
+    font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .line { display: flex; gap: 8px; padding: 1px 0; word-break: break-word; }
+  .line .t { color: #5f6b7a; flex: none; }
+  .line .who { color: var(--blue); flex: none; }
+  .line.cmd .msg { color: var(--purple); }
+  .line.sys .msg { color: var(--muted); }
+  .line.err .msg { color: var(--red); }
+  .line.warn .msg { color: var(--yellow); }
+  .line .msg { white-space: pre-wrap; }
+  .chat-line { padding: 3px 0; }
+  .chat-line .who { color: var(--green); }
+  .badge {
+    display: inline-block; padding: 1px 7px; border-radius: 99px;
+    font-size: 11px; border: 1px solid var(--line); color: var(--muted);
+  }
+  .badge.green { color: var(--green); border-color: #1d3a22; background: #10201600; }
+  .badge.red { color: var(--red); border-color: #4a1f1d; }
+  .badge.blue { color: var(--blue); border-color: #1b3557; }
+  .badge.purple { color: var(--purple); border-color: #33234d; }
+  .kbd { background: var(--bg-3); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font-size: 12px; }
+  .muted { color: var(--muted); }
+  .section-title { display: flex; align-items: center; gap: 10px; margin: 22px 0 10px; }
+  .section-title h2 { margin: 0; font-size: 15px; }
+  .toast {
+    position: fixed; right: 18px; bottom: 18px; z-index: 50;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast .item {
+    background: var(--bg-3); border: 1px solid var(--line); border-left: 3px solid var(--green);
+    padding: 10px 14px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    max-width: 420px; font-size: 13px;
+  }
+  .toast .item.err { border-left-color: var(--red); }
+  .help code, .help pre {
+    background: #0a0d12; border: 1px solid var(--line); border-radius: 8px;
+  }
+  .help pre { padding: 12px 14px; overflow-x: auto; font-size: 12.5px; }
+  .help code { padding: 1px 6px; }
+  .kv { display: grid; grid-template-columns: 160px 1fr; gap: 6px 14px; font-size: 13px; }
+  .kv .k { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div id="login" class="login">
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <h1>OmniControl</h1>
+    <p>{{h:dash_login_text}}</p>
+    <input id="tokenInput" type="password" placeholder="{{t:dash_token_placeholder}}" spellcheck="false">
+    <div class="err" id="loginError"></div>
+    <button class="btn primary" style="width:100%" type="submit">{{t:dash_connect}}</button>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <aside>
+    <div class="brand">
+      <div class="logo">O</div>
+      <div><b>OmniControl</b><small id="brandSub">Paper server</small></div>
+    </div>
+    <button class="nav-btn active" data-view="overview"><span class="ico">▦</span> {{t:dash_nav_overview}}</button>
+    <button class="nav-btn" data-view="console"><span class="ico">›_</span> {{t:dash_nav_console}}</button>
+    <button class="nav-btn" data-view="chat"><span class="ico">✉</span> {{t:dash_nav_chat}}</button>
+    <button class="nav-btn" data-view="players"><span class="ico">☻</span> {{t:dash_nav_players}}</button>
+    <button class="nav-btn" data-view="worlds"><span class="ico">◍</span> {{t:dash_nav_worlds}}</button>
+    <button class="nav-btn" data-view="logs"><span class="ico">≡</span> {{t:dash_nav_logs}}</button>
+    <button class="nav-btn" data-view="events"><span class="ico">⚑</span> {{t:dash_nav_events}}</button>
+    <button class="nav-btn" data-view="help"><span class="ico">?</span> {{t:dash_nav_help}}</button>
+    <div class="side-foot">
+      <div id="sideRole">—</div>
+      <div id="sideVersion">—</div>
+    </div>
+  </aside>
+
+  <main>
+    <header>
+      <h1 id="pageTitle">{{t:dash_nav_overview}}</h1>
+      <div class="conn">
+        <span class="dot" id="connDot"></span>
+        <span id="connText">{{t:dash_connecting}}</span>
+        <select id="langSelect" class="lang-select" title="{{t:dash_language}}" aria-label="{{t:dash_language}}">{{lang_options}}</select>
+        <button class="btn small" id="logoutBtn">{{t:dash_logout}}</button>
+      </div>
+    </header>
+
+    <!-- ================= OVERVIEW ================= -->
+    <section id="view-overview">
+      <div class="grid cards">
+        <div class="card"><div class="label">{{t:dash_card_players}}</div><div class="value" id="cardPlayers">—</div><div class="sub" id="cardPlayersSub">—</div></div>
+        <div class="card"><div class="label">{{t:dash_card_tps}}</div><div class="value" id="cardTps">—</div><div class="sub" id="cardTpsSub">—</div></div>
+        <div class="card"><div class="label">{{t:dash_card_mspt}}</div><div class="value" id="cardMspt">—</div><div class="sub" id="cardMsptSub">—</div></div>
+        <div class="card"><div class="label">{{t:dash_card_ram}}</div><div class="value" id="cardRam">—</div><div class="sub" id="cardRamSub">—</div></div>
+        <div class="card"><div class="label">{{t:dash_card_cpu}}</div><div class="value" id="cardCpu">—</div><div class="sub" id="cardCpuSub">—</div></div>
+        <div class="card"><div class="label">{{t:dash_card_uptime}}</div><div class="value" id="cardUptime" style="font-size:20px">—</div><div class="sub" id="cardUptimeSub">—</div></div>
+      </div>
+
+      <div class="grid charts">
+        <div class="card chart-card"><h3>TPS</h3><canvas id="chartTps"></canvas></div>
+        <div class="card chart-card"><h3>MSPT</h3><canvas id="chartMspt"></canvas></div>
+        <div class="card chart-card"><h3>{{t:dash_chart_players}}</h3><canvas id="chartPlayers"></canvas></div>
+        <div class="card chart-card"><h3>{{t:dash_chart_ram}}</h3><canvas id="chartRam"></canvas></div>
+      </div>
+
+      <div class="section-title"><h2>{{t:dash_section_server}}</h2><span class="spacer"></span><button class="btn small" id="refreshOverview">{{t:dash_refresh}}</button></div>
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr))">
+        <div class="card"><div class="kv" id="serverInfo"></div></div>
+        <div class="card"><div class="kv" id="worldsSummary"></div></div>
+      </div>
+
+      <div class="section-title"><h2>{{t:dash_section_plugins}}</h2></div>
+      <div class="table-wrap"><table><thead><tr><th>{{t:dash_th_plugin}}</th><th>{{t:dash_th_version}}</th><th>{{t:dash_th_status}}</th></tr></thead><tbody id="pluginsBody"></tbody></table></div>
+    </section>
+
+    <!-- ================= CONSOLE ================= -->
+    <section id="view-console" class="hidden">
+      <div class="grid console-grid">
+        <div>
+          <div class="row" style="margin-bottom:10px">
+            <form id="cmdForm" class="row" style="flex:1">
+              <input id="cmdInput" placeholder="{{t:dash_console_placeholder}}" style="flex:1;min-width:220px" autocomplete="off">
+              <button class="btn primary" type="submit">{{t:dash_execute}}</button>
+            </form>
+            <button class="btn small" id="clearConsole">{{t:dash_clear}}</button>
+          </div>
+          <div class="stream" id="consoleOut"><div class="line sys"><span class="msg">{{t:dash_console_empty}}</span></div></div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="label" style="margin-bottom:8px">{{t:dash_quick_actions}}</div>
+            <div class="row" id="quickActions">
+              <button class="btn small" data-cmd="save-all">save-all</button>
+              <button class="btn small" data-cmd="whitelist on">whitelist on</button>
+              <button class="btn small" data-cmd="whitelist off">whitelist off</button>
+              <button class="btn small" data-cmd="list">list</button>
+              <button class="btn small" data-cmd="time set day">time day</button>
+              <button class="btn small" data-cmd="weather clear">{{t:dash_qa_clear}}</button>
+              <button class="btn small" data-cmd="reload confirm">reload confirm</button>
+            </div>
+          </div>
+          <div class="card" style="margin-top:12px">
+            <div class="label" style="margin-bottom:8px">{{t:dash_chat_live}}</div>
+            <div class="stream" id="miniChat" style="height:260px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CHAT ================= -->
+    <section id="view-chat" class="hidden">
+      <div class="row" style="margin-bottom:12px">
+        <form id="chatForm" class="row" style="flex:1">
+          <input id="chatInput" placeholder="{{t:dash_chat_placeholder}}" style="flex:1;min-width:220px" autocomplete="off">
+          <select id="chatTarget"><option value="">{{t:dash_chat_all}}</option></select>
+          <button class="btn primary" type="submit">{{t:dash_send}}</button>
+        </form>
+      </div>
+      <div class="stream" id="chatOut" style="height:calc(100vh - 220px)"></div>
+    </section>
+
+    <!-- ================= PLAYERS ================= -->
+    <section id="view-players" class="hidden">
+      <div class="row" style="margin-bottom:12px">
+        <button class="btn small" id="refreshPlayers">{{t:dash_refresh}}</button>
+        <span class="muted" id="playersHint"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>{{t:dash_th_player}}</th><th>{{t:dash_th_world}}</th><th>{{t:dash_th_position}}</th><th>{{t:dash_th_ping}}</th><th>{{t:dash_th_hp}}</th><th>{{t:dash_th_food}}</th><th>{{t:dash_th_mode}}</th><th>{{t:dash_th_actions}}</th></tr></thead>
+          <tbody id="playersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================= WORLDS ================= -->
+    <section id="view-worlds" class="hidden">
+      <div class="grid" id="worldsGrid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr))"></div>
+    </section>
+
+    <!-- ================= LOGS ================= -->
+    <section id="view-logs" class="hidden">
+      <div class="row" style="margin-bottom:10px">
+        <select id="logLevel">
+          <option value="">{{t:dash_logs_all_levels}}</option>
+          <option value="INFO">{{t:dash_logs_info_up}}</option>
+          <option value="WARN">{{t:dash_logs_warn_up}}</option>
+          <option value="ERROR">{{t:dash_logs_error}}</option>
+        </select>
+        <input id="logSearch" placeholder="{{t:dash_logs_search}}" style="width:220px">
+        <button class="btn small" id="clearLogs">{{t:dash_clear}}</button>
+        <button class="btn small" id="downloadLogs">{{t:dash_download_txt}}</button>
+        <button class="btn small" id="downloadLogFile">{{t:dash_download_file}}</button>
+        <span class="spacer"></span>
+        <label class="muted"><input type="checkbox" id="logAutoscroll" checked> {{t:dash_autoscroll}}</label>
+      </div>
+      <div class="stream" id="logOut" style="height:calc(100vh - 220px)"></div>
+    </section>
+
+    <!-- ================= EVENTS ================= -->
+    <section id="view-events" class="hidden">
+      <div class="row" style="margin-bottom:10px">
+        <select id="eventFilter">
+          <option value="">{{t:dash_events_all}}</option>
+          <option value="join">{{t:dash_events_join}}</option>
+          <option value="quit">{{t:dash_events_quit}}</option>
+          <option value="death">{{t:dash_events_death}}</option>
+          <option value="command">{{t:dash_events_command}}</option>
+        </select>
+        <button class="btn small" id="clearEvents">{{t:dash_clear}}</button>
+        <span class="spacer"></span>
+        <span class="muted" id="eventsCount"></span>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>{{t:dash_th_time}}</th><th>{{t:dash_th_type}}</th><th>{{t:dash_th_who}}</th><th>{{t:dash_th_message}}</th></tr></thead><tbody id="eventsBody"></tbody></table></div>
+    </section>
+
+    <!-- ================= HELP ================= -->
+    <section id="view-help" class="hidden help">
+      <div class="card">
+        <h2 style="margin-top:0">{{t:dash_help_connection}}</h2>
+        <div class="kv">
+          <div class="k">{{t:dash_help_panel_url}}</div><div><span id="helpUrl">—</span></div>
+          <div class="k">HTTPS</div><div><code id="helpTls">—</code></div>
+          <div class="k">{{t:dash_help_fingerprint}}</div><div><code id="helpPin" style="word-break:break-all">—</code></div>
+          <div class="k">API</div><div><code id="helpApi">/api/v1</code></div>
+          <div class="k">OpenAPI</div><div><a href="/openapi.yaml" target="_blank">/openapi.yaml</a> ({{t:dash_help_import}})</div>
+          <div class="k">{{t:dash_help_header}}</div><div><code>Authorization: Bearer &lt;token&gt;</code></div>
+          <div class="k">{{t:dash_help_events}}</div><div><code>GET /api/v1/events?types=chat,join,quit,death,command,status,log</code> (SSE)</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2 style="margin-top:0">{{t:dash_help_examples}}</h2>
+        <pre>{{h:dash_examples}}</pre>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2 style="margin-top:0">{{t:dash_help_hints}}</h2>
+        <ul class="muted" style="margin:0;padding-left:18px">
+          <li>{{h:dash_help_hint_http}}</li>
+          <li>{{h:dash_help_hint_widget}}</li>
+          <li>{{h:dash_help_hint_token}}</li>
+          <li>{{h:dash_help_hint_readonly}}</li>
+          <li>{{h:dash_help_hint_audit}}</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+const state = {
+  token: localStorage.getItem("omni.token") || "",
+  role: "",
+  view: "overview",
+  status: null,
+  metrics: [],
+  players: [],
+  chat: [],
+  logs: [],
+  events: [],
+  worlds: [],
+  plugins: [],
+  es: null,
+  renderQueued: {},
+};
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// Text comes from the language file on the server; html is already rendered in it.
+const LANG = "{{lang_code}}";
+const I18N = {{i18n_json}};
+function t(key, values) {
+  let text = Object.prototype.hasOwnProperty.call(I18N, key) ? I18N[key] : key;
+  if (values) for (const name of Object.keys(values)) text = text.split("{" + name + "}").join(String(values[name]));
+  return text;
+}
+
+$("langSelect").value = LANG;
+$("langSelect").addEventListener("change", () => {
+  document.cookie = "lang=" + encodeURIComponent($("langSelect").value) + "; path=/; max-age=31536000; SameSite=Lax";
+  location.reload();
+});
+
+function toast(text, isError) {
+  const item = document.createElement("div");
+  item.className = "item" + (isError ? " err" : "");
+  item.textContent = text;
+  $("toast").appendChild(item);
+  setTimeout(() => item.remove(), 4200);
+}
+
+async function api(path, options = {}) {
+  const headers = Object.assign({ "Authorization": "Bearer " + state.token, "Accept-Language": LANG }, options.headers || {});
+  if (options.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+  const response = await fetch(path, Object.assign({}, options, { headers }));
+  const text = await response.text();
+  let data = {};
+  try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { raw: text }; }
+  if (!response.ok) throw new Error(data.error || ("HTTP " + response.status));
+  return data;
+}
+
+function apiPost(path, body) {
+  return api(path, { method: "POST", body: JSON.stringify(body || {}) });
+}
+
+function time(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return d.toLocaleTimeString(LANG, { hour12: false });
+}
+
+function setConn(ok, text) {
+  $("connDot").className = "dot " + (ok ? "ok" : "bad");
+  $("connText").textContent = text;
+}
+
+// ---------------------------------------------------------------- login
+
+async function tryLogin(token) {
+  state.token = token;
+  const data = await api("/api/v1/token/check");
+  state.role = data.role || "admin";
+  localStorage.setItem("omni.token", token);
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("sideRole").textContent = t("dash_role", { role: state.role === "admin" ? t("dash_role_admin") : t("dash_role_readonly") });
+  connectStream();
+  await bootstrap();
+}
+
+$("loginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  $("loginError").textContent = "";
+  const token = $("tokenInput").value.trim();
+  if (!token) { $("loginError").textContent = t("dash_enter_token"); return; }
+  try {
+    await tryLogin(token);
+  } catch (e) {
+    $("loginError").textContent = e.message;
+  }
+});
+
+$("logoutBtn").addEventListener("click", () => {
+  localStorage.removeItem("omni.token");
+  if (state.es) state.es.close();
+  location.reload();
+});
+
+// ---------------------------------------------------------------- navigation
+
+const titles = {
+  overview: t("dash_nav_overview"), console: t("dash_nav_console"), chat: t("dash_nav_chat"),
+  players: t("dash_nav_players"), worlds: t("dash_nav_worlds"), logs: t("dash_nav_logs"),
+  events: t("dash_nav_events"), help: t("dash_nav_help"),
+};
+
+function showView(name) {
+  state.view = name;
+  document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === name));
+  document.querySelectorAll("main > section").forEach((s) => s.classList.add("hidden"));
+  $("view-" + name).classList.remove("hidden");
+  $("pageTitle").textContent = titles[name] || name;
+  render(name);
+}
+
+document.querySelectorAll(".nav-btn").forEach((btn) => {
+  btn.addEventListener("click", () => showView(btn.dataset.view));
+});
+
+// ---------------------------------------------------------------- live stream
+
+function connectStream() {
+  if (state.es) state.es.close();
+  const types = "chat,join,quit,death,command,status,log";
+  const url = "/api/v1/events?types=" + encodeURIComponent(types) + "&token=" + encodeURIComponent(state.token);
+  const es = new EventSource(url);
+  state.es = es;
+  es.onopen = () => setConn(true, t("dash_connected"));
+  es.onerror = () => setConn(false, t("dash_reconnecting"));
+  const on = (type, handler) => es.addEventListener(type, (event) => {
+    let data = {};
+    try { data = JSON.parse(event.data); } catch (e) { return; }
+    handler(data);
+  });
+
+  on("chat", (data) => {
+    state.chat.push(data);
+    if (state.chat.length > 500) state.chat.shift();
+    queueRender("chat", "console");
+  });
+  on("status", (data) => { state.statusSample = data; queueRender("overview"); });
+  on("log", (data) => {
+    state.logs.push(data);
+    if (state.logs.length > 1500) state.logs.shift();
+    queueRender("logs", "console");
+  });
+  ["join", "quit", "death", "command"].forEach((type) => on(type, (data) => {
+    state.events.push(data);
+    if (state.events.length > 500) state.events.shift();
+    queueRender("events");
+    if (type === "command" && state.view === "console") appendConsoleLine(time(data.time), data.player, data.message, "cmd");
+  }));
+}
+
+function queueRender(...views) {
+  views.forEach((view) => {
+    if (state.view !== view) return;
+    if (state.renderQueued[view]) return;
+    state.renderQueued[view] = true;
+    requestAnimationFrame(() => {
+      state.renderQueued[view] = false;
+      render(view);
+    });
+  });
+}
+
+// ---------------------------------------------------------------- data loading
+
+async function bootstrap() {
+  await Promise.allSettled([loadStatus(), loadPlayers(), loadMetrics(), loadHistory()]);
+  setInterval(() => { if (state.view === "overview" || state.view === "console") loadStatus(); }, 5000);
+  setInterval(() => { if (state.view === "overview") loadMetrics(); }, 15000);
+  setInterval(() => { if (state.view === "players") loadPlayers(); }, 10000);
+}
+
+async function loadStatus() {
+  try {
+    const data = await api("/api/v1/status");
+    state.status = data;
+    $("brandSub").textContent = "Minecraft " + (data.server.minecraftVersion || data.server.version || "");
+    $("sideVersion").textContent = "v" + (data.api ? data.api.version : "");
+    $("helpUrl").textContent = location.origin + "/";
+    if (data.tls && data.tls.enabled) {
+      $("helpTls").textContent = "https://" + location.hostname + ":" + data.tls.port + "/";
+      $("helpPin").textContent = data.tls.fingerprint || "—";
+    } else {
+      $("helpTls").textContent = t("dash_tls_off");
+      $("helpPin").textContent = "—";
+    }
+    queueRender("overview");
+  } catch (e) { setConn(false, e.message); }
+}
+
+async function loadPlayers() {
+  try { state.players = await api("/api/v1/players"); queueRender("players", "overview"); } catch (e) { /* ignore */ }
+}
+
+async function loadMetrics() {
+  try {
+    const data = await api("/api/v1/metrics?minutes=60");
+    state.metrics = data.samples || [];
+    queueRender("overview");
+  } catch (e) { /* ignore */ }
+}
+
+async function loadHistory() {
+  try {
+    const [chat, logs, events, worlds, plugins] = await Promise.all([
+      api("/api/v1/chat?limit=200"),
+      api("/api/v1/logs?limit=300"),
+      api("/api/v1/events/history?limit=200"),
+      api("/api/v1/worlds"),
+      api("/api/v1/plugins"),
+    ]);
+    state.chat = chat.items || [];
+    state.logs = logs.items || [];
+    state.events = events.items || [];
+    state.worlds = worlds || [];
+    state.plugins = plugins || [];
+    queueRender("chat", "logs", "events", "worlds", "overview");
+  } catch (e) { /* ignore */ }
+}
+
+// ---------------------------------------------------------------- rendering
+
+function render(view) {
+  if (view === "overview") renderOverview();
+  if (view === "console") renderConsole();
+  if (view === "chat") renderChat();
+  if (view === "players") renderPlayers();
+  if (view === "worlds") renderWorlds();
+  if (view === "logs") renderLogs();
+  if (view === "events") renderEvents();
+}
+
+function renderOverview() {
+  const s = state.status;
+  if (!s) return;
+
+  const players = s.server.online;
+  $("cardPlayers").textContent = players + " / " + s.server.maxPlayers;
+  $("cardPlayersSub").textContent = s.server.whitelist ? t("dash_whitelist_on") : t("dash_whitelist_off");
+
+  const tps = s.tps["1m"];
+  const tpsEl = $("cardTps");
+  tpsEl.textContent = tps.toFixed(2);
+  tpsEl.className = "value " + (tps >= 19.5 ? "good" : tps >= 15 ? "warn" : "bad");
+  $("cardTpsSub").textContent = t("dash_tps_5m", { five: s.tps["5m"].toFixed(2), fifteen: s.tps["15m"].toFixed(2) });
+
+  const mspt = s.mspt;
+  const msptEl = $("cardMspt");
+  msptEl.textContent = t("dash_ms", { value: mspt.toFixed(1) });
+  msptEl.className = "value " + (mspt < 25 ? "good" : mspt < 45 ? "warn" : "bad");
+  $("cardMsptSub").textContent = t("dash_tick_budget");
+
+  $("cardRam").textContent = t("dash_mb", { value: s.memory.usedMb });
+  $("cardRamSub").textContent = t("dash_of_mb", { max: s.memory.maxMb });
+  $("cardCpu").textContent = s.cpu == null ? "—" : s.cpu.toFixed(0) + "%";
+  $("cardCpuSub").textContent = t("dash_jvm_process");
+  $("cardUptime").textContent = s.uptime;
+  $("cardUptimeSub").textContent = t("dash_since", { time: new Date(s.timestamp).toLocaleString(LANG) });
+
+  $("serverInfo").innerHTML = kv([
+    [t("dash_label_version"), esc(s.server.version)],
+    ["Minecraft", esc(s.server.minecraftVersion || "—")],
+    ["MOTD", esc(s.server.motd || "—")],
+    [t("dash_label_port"), s.server.port + (s.server.ip ? " · " + esc(s.server.ip) : "")],
+    [t("dash_label_entities"), s.entities],
+    [t("dash_label_chunks"), s.chunks],
+    [t("dash_label_plugins"), s.plugins.length],
+  ]);
+
+  $("worldsSummary").innerHTML = kv(s.worlds.map((w) => [esc(w.name),
+    esc(w.environment) + " · " + t("dash_world_players_count", { count: w.players }) + " · " +
+    (w.storm ? t("dash_weather_rain") : t("dash_weather_clear")) + " · " + esc(w.difficulty)]));
+
+  $("pluginsBody").innerHTML = s.plugins.map((p) =>
+    `<tr><td>${esc(p.name)}</td><td class="num">${esc(p.version || "")}</td>
+     <td>${p.enabled ? '<span class="badge green">' + t("dash_on") + '</span>' : '<span class="badge red">' + t("dash_off") + '</span>'}</td></tr>`).join("");
+
+  drawCharts();
+}
+
+function kv(rows) {
+  return rows.map(([k, v]) => `<div class="k">${k}</div><div>${v}</div>`).join("");
+}
+
+function drawCharts() {
+  const samples = state.metrics;
+  const tpsValues = samples.map((s) => s.tps["1m"]);
+  const msptValues = samples.map((s) => s.mspt);
+  const playerValues = samples.map((s) => s.players);
+  const ramValues = samples.map((s) => s.memory.usedMb);
+  drawLine($("chartTps"), tpsValues, { min: Math.min(10, ...tpsValues), max: 20, color: "#3fb950", fill: true });
+  drawLine($("chartMspt"), msptValues, { min: 0, color: "#d29922", fill: true });
+  drawLine($("chartPlayers"), playerValues, { min: 0, color: "#4493f8", fill: true });
+  drawLine($("chartRam"), ramValues, { min: 0, color: "#a371f7", fill: true });
+}
+
+function drawLine(canvas, values, opts) {
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const width = canvas.clientWidth || 260;
+  const height = canvas.clientHeight || 90;
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  if (!values || values.length < 2) {
+    ctx.fillStyle = "#5f6b7a";
+    ctx.font = "12px system-ui";
+    ctx.fillText(t("dash_no_data"), 6, height / 2);
+    return;
+  }
+  const min = opts.min != null ? opts.min : Math.min(...values);
+  const max = opts.max != null ? opts.max : Math.max(...values);
+  const span = Math.max(0.0001, max - min);
+  const x = (i) => (i / (values.length - 1)) * (width - 2) + 1;
+  const y = (v) => height - 4 - ((v - min) / span) * (height - 8);
+
+  ctx.beginPath();
+  values.forEach((v, i) => { if (i === 0) ctx.moveTo(x(i), y(v)); else ctx.lineTo(x(i), y(v)); });
+  ctx.strokeStyle = opts.color;
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+
+  if (opts.fill) {
+    ctx.lineTo(x(values.length - 1), height);
+    ctx.lineTo(x(0), height);
+    ctx.closePath();
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, opts.color + "44");
+    gradient.addColorStop(1, opts.color + "00");
+    ctx.fillStyle = gradient;
+    ctx.fill();
+  }
+
+  ctx.fillStyle = "#8b98a8";
+  ctx.font = "11px system-ui";
+  ctx.fillText(max.toFixed(0), 4, 11);
+  ctx.fillText(min.toFixed(0), 4, height - 3);
+}
+
+// ---------------------------------------------------------------- console
+
+const consoleLines = [];
+
+function renderConsole() {
+  renderMiniChat();
+}
+
+function appendConsoleLine(t, who, message, kind) {
+  const box = $("consoleOut");
+  const line = document.createElement("div");
+  line.className = "line " + (kind || "");
+  line.innerHTML = `<span class="t">${esc(t)}</span>` + (who ? `<span class="who">${esc(who)}</span>` : "") +
+    `<span class="msg">${esc(message)}</span>`;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+
+$("cmdForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const input = $("cmdInput");
+  const command = input.value.trim();
+  if (!command) return;
+  input.value = "";
+  appendConsoleLine(time(new Date().toISOString()), ">", "/" + command, "cmd");
+  try {
+    const result = await apiPost("/api/v1/command", { command });
+    (result.output || []).forEach((line) => appendConsoleLine(time(new Date().toISOString()), "", line, "sys"));
+    if (!result.success) appendConsoleLine(time(new Date().toISOString()), "", t("dash_command_not_found"), "err");
+  } catch (e) {
+    appendConsoleLine(time(new Date().toISOString()), "", e.message, "err");
+    toast(e.message, true);
+  }
+});
+
+$("clearConsole").addEventListener("click", () => { $("consoleOut").innerHTML = ""; });
+
+$("quickActions").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-cmd]");
+  if (!button) return;
+  $("cmdInput").value = button.dataset.cmd;
+  $("cmdForm").dispatchEvent(new Event("submit"));
+});
+
+// ---------------------------------------------------------------- chat
+
+function chatLine(data) {
+  const kindClass = data.type === "server" ? "sys" : "";
+  return `<div class="line chat-line ${kindClass}">
+    <span class="t">${esc(time(data.time))}</span>
+    <span class="who">${esc(data.player || "?")}:</span>
+    <span class="msg">${esc(data.message)}</span>
+    ${data.cancelled ? '<span class="badge red">' + t("dash_hidden") + '</span>' : ""}
+  </div>`;
+}
+
+function renderChat() {
+  const box = $("chatOut");
+  box.innerHTML = state.chat.map(chatLine).join("");
+  box.scrollTop = box.scrollHeight;
+
+  const select = $("chatTarget");
+  const current = select.value;
+  const names = state.players.map((p) => p.name);
+  select.innerHTML = `<option value="">${t("dash_chat_all")}</option>` + names.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  select.value = current;
+}
+
+function renderMiniChat() {
+  const box = $("miniChat");
+  if (!box) return;
+  box.innerHTML = state.chat.slice(-40).map(chatLine).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+$("chatForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const input = $("chatInput");
+  const message = input.value.trim();
+  if (!message) return;
+  const body = { message };
+  const target = $("chatTarget").value;
+  if (target) body.player = target;
+  input.value = "";
+  try {
+    await apiPost("/api/v1/chat", body);
+  } catch (e) { toast(e.message, true); }
+});
+
+// ---------------------------------------------------------------- players
+
+function renderPlayers() {
+  const body = $("playersBody");
+  if (!state.players.length) {
+    body.innerHTML = `<tr><td colspan="8" class="muted">${t("dash_no_players")}</td></tr>`;
+    $("playersHint").textContent = "";
+    return;
+  }
+  $("playersHint").textContent = t("dash_players_hint", { count: state.players.length });
+  body.innerHTML = state.players.map((p) => `
+    <tr>
+      <td><b>${esc(p.name)}</b>${p.op ? ' <span class="badge purple">OP</span>' : ""}</td>
+      <td>${esc(p.world)}</td>
+      <td class="num">${p.x}, ${p.y}, ${p.z}</td>
+      <td class="num ${p.ping > 200 ? "value bad" : ""}">${t("dash_ms", { value: p.ping })}</td>
+      <td class="num">${p.health.toFixed(0)}/${p.maxHealth.toFixed(0)}</td>
+      <td class="num">${p.food}</td>
+      <td>${esc(p.gameMode)}</td>
+      <td>
+        <button class="btn small" data-player="${esc(p.name)}" data-action="message">${t("dash_write")}</button>
+        <button class="btn small" data-player="${esc(p.name)}" data-action="heal">${t("dash_heal")}</button>
+        <button class="btn small" data-player="${esc(p.name)}" data-action="gamemode">${t("dash_mode")}</button>
+        <button class="btn small" data-player="${esc(p.name)}" data-action="op">op</button>
+        <button class="btn small" data-player="${esc(p.name)}" data-action="kick">${t("dash_kick")}</button>
+        <button class="btn small danger" data-player="${esc(p.name)}" data-action="ban">${t("dash_ban")}</button>
+      </td>
+    </tr>`).join("");
+}
+
+$("playersBody").addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+  const name = button.dataset.player;
+  const action = button.dataset.action;
+  try {
+    if (action === "message") {
+      const message = prompt(t("dash_message_prompt", { name }), "");
+      if (!message) return;
+      await apiPost(`/api/v1/players/${encodeURIComponent(name)}/message`, { message });
+      toast(t("dash_sent", { name }));
+    } else if (action === "heal") {
+      await apiPost(`/api/v1/players/${encodeURIComponent(name)}/heal`);
+      toast(t("dash_healed", { name }));
+    } else if (action === "gamemode") {
+      const mode = prompt(t("dash_mode_prompt"), "survival");
+      if (!mode) return;
+      await apiPost(`/api/v1/players/${encodeURIComponent(name)}/gamemode`, { mode });
+      toast(name + " → " + mode);
+    } else if (action === "op") {
+      if (!confirm(t("dash_op_confirm", { name }))) return;
+      const value = !(state.players.find((p) => p.name === name) || {}).op;
+      await apiPost(`/api/v1/players/${encodeURIComponent(name)}/op`, { value });
+      toast(value ? t("dash_now_op", { name }) : t("dash_no_longer_op", { name }));
+      loadPlayers();
+    } else if (action === "kick") {
+      const reason = prompt(t("dash_kick_prompt"), t("dash_kick_default"));
+      if (reason === null) return;
+      await apiPost(`/api/v1/players/${encodeURIComponent(name)}/kick`, { reason });
+      toast(t("dash_kicked", { name }));
+      loadPlayers();
+    } else if (action === "ban") {
+      const reason = prompt(t("dash_ban_prompt"), t("dash_ban_default"));
+      if (reason === null) return;
+      await apiPost(`/api/v1/players/${encodeURIComponent(name)}/ban`, { reason });
+      toast(t("dash_banned", { name }));
+      loadPlayers();
+    }
+  } catch (e) { toast(e.message, true); }
+});
+
+$("refreshPlayers").addEventListener("click", loadPlayers);
+
+// ---------------------------------------------------------------- worlds
+
+async function renderWorlds() {
+  if (!state.worlds.length) {
+    try { state.worlds = await api("/api/v1/worlds"); } catch (e) { return; }
+  }
+  $("worldsGrid").innerHTML = state.worlds.map((w) => `
+    <div class="card">
+      <div class="row"><h3 style="margin:0">${esc(w.name)}</h3><span class="spacer"></span>
+        <span class="badge blue">${esc(w.environment)}</span></div>
+      <div class="kv" style="margin-top:10px">
+        <div class="k">${t("dash_world_players")}</div><div>${w.players}</div>
+        <div class="k">${t("dash_world_time")}</div><div>${t("dash_ticks", { count: w.time })}</div>
+        <div class="k">${t("dash_world_weather")}</div><div>${w.thundering ? t("dash_weather_storm") : w.storm ? t("dash_weather_rain") : t("dash_weather_clear")}</div>
+        <div class="k">${t("dash_world_difficulty")}</div><div>${esc(w.difficulty)}</div>
+        <div class="k">${t("dash_label_entities")}</div><div>${w.entities}</div>
+        <div class="k">${t("dash_label_chunks")}</div><div>${w.loadedChunks}</div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn small" data-world="${esc(w.name)}" data-world-action="day">${t("dash_day")}</button>
+        <button class="btn small" data-world="${esc(w.name)}" data-world-action="night">${t("dash_night")}</button>
+        <button class="btn small" data-world="${esc(w.name)}" data-world-action="clear">${t("dash_weather_clear")}</button>
+        <button class="btn small" data-world="${esc(w.name)}" data-world-action="rain">${t("dash_weather_rain")}</button>
+        <button class="btn small" data-world="${esc(w.name)}" data-world-action="hard">hard</button>
+      </div>
+    </div>`).join("");
+}
+
+$("worldsGrid").addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-world-action]");
+  if (!button) return;
+  const world = button.dataset.world;
+  const action = button.dataset.worldAction;
+  try {
+    if (action === "day" || action === "night") {
+      await apiPost(`/api/v1/worlds/${encodeURIComponent(world)}/time`, { value: action });
+    } else if (action === "clear" || action === "rain") {
+      await apiPost(`/api/v1/worlds/${encodeURIComponent(world)}/weather`, { weather: action, seconds: 600 });
+    } else if (action === "hard") {
+      await apiPost(`/api/v1/worlds/${encodeURIComponent(world)}/difficulty`, { difficulty: "hard" });
+    }
+    toast(t("dash_world_done", { world }));
+    state.worlds = [];
+    renderWorlds();
+  } catch (e) { toast(e.message, true); }
+});
+
+// ---------------------------------------------------------------- logs
+
+function renderLogs() {
+  const level = $("logLevel").value;
+  const search = $("logSearch").value.toLowerCase();
+  const severity = { TRACE: 1, DEBUG: 2, INFO: 3, WARN: 4, WARNING: 4, ERROR: 5, SEVERE: 5, FATAL: 6 };
+  const min = level ? (severity[level] || 0) : 0;
+  const rows = state.logs.filter((line) => {
+    if (min && (severity[line.level] || 3) < min) return false;
+    if (search && !String(line.message).toLowerCase().includes(search)) return false;
+    return true;
+  });
+  const box = $("logOut");
+  const html = rows.slice(-800).map((line) => {
+    const cls = (severity[line.level] || 3) >= 5 ? "err" : (severity[line.level] || 3) === 4 ? "warn" : "sys";
+    return `<div class="line ${cls}"><span class="t">${esc(time(line.time))}</span><span class="msg">${esc(line.message)}</span></div>`;
+  }).join("");
+  if (box.dataset.sig !== rows.length + ":" + level + ":" + search) {
+    box.innerHTML = html;
+    box.dataset.sig = rows.length + ":" + level + ":" + search;
+  } else {
+    box.innerHTML = html;
+  }
+  if ($("logAutoscroll").checked) box.scrollTop = box.scrollHeight;
+}
+
+$("logLevel").addEventListener("change", () => renderLogs());
+$("logSearch").addEventListener("input", () => renderLogs());
+$("clearLogs").addEventListener("click", () => { state.logs = []; renderLogs(); });
+
+async function downloadLogs(source) {
+  const params = new URLSearchParams({ source });
+  if (source === "buffer") {
+    if ($("logLevel").value) params.set("level", $("logLevel").value);
+    const q = $("logSearch").value.trim();
+    if (q) params.set("q", q);
+  }
+  try {
+    const response = await fetch("/api/v1/logs/export?" + params, {
+      headers: { "Authorization": "Bearer " + state.token, "Accept-Language": LANG }
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const blob = await response.blob();
+    const disposition = response.headers.get("Content-Disposition") || "";
+    const match = disposition.match(/filename="([^"]+)"/);
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = match ? match[1] : "omnicontrol-logs.txt";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    toast(t("dash_file_saved"));
+  } catch (e) {
+    toast(t("dash_file_failed", { message: e.message }), true);
+  }
+}
+$("downloadLogs").addEventListener("click", () => downloadLogs("buffer"));
+$("downloadLogFile").addEventListener("click", () => downloadLogs("file"));
+
+// ---------------------------------------------------------------- events
+
+function renderEvents() {
+  const filter = $("eventFilter").value;
+  const rows = state.events.filter((e) => !filter || e.type === filter).slice(-300).reverse();
+  $("eventsCount").textContent = t("dash_records", { count: rows.length });
+  $("eventsBody").innerHTML = rows.map((e) => {
+    const badge = { join: "green", quit: "red", death: "purple", command: "blue" }[e.type] || "";
+    return `<tr><td class="num">${esc(time(e.time))}</td>
+      <td><span class="badge ${badge}">${esc(e.type)}</span></td>
+      <td>${esc(e.player)}</td><td>${esc(e.message)}</td></tr>`;
+  }).join("");
+}
+
+$("eventFilter").addEventListener("change", renderEvents);
+$("clearEvents").addEventListener("click", () => { state.events = []; renderEvents(); });
+
+// ---------------------------------------------------------------- boot
+
+(async function init() {
+  if (!state.token) return;
+  try { await tryLogin(state.token); } catch (e) { localStorage.removeItem("omni.token"); }
+})();
+</script>
+</body>
+</html>

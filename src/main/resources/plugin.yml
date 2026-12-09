@@ -1,0 +1,23 @@
+name: OmniControl
+version: '${project.version}'
+main: dev.omnicontrol.OmniControlPlugin
+api-version: '1.21'
+authors: [OmniControl]
+description: HTTP/JSON API for full server control, monitoring and chat (RCON-like, no extra port config)
+website: https://example.invalid/omnicontrol
+commands:
+  omnicontrol:
+    description: OmniControl admin command
+    usage: |
+      /omnicontrol status - show API state and URL
+      /omnicontrol url - print the dashboard URL
+      /omnicontrol token [show|new] - show or rotate the API token
+      /omnicontrol who - list online players
+      /omnicontrol test - run a self test of the API
+      /omnicontrol reload - reload config.yml
+    aliases: [omni, mcctl]
+    permission: omnicontrol.admin
+permissions:
+  omnicontrol.admin:
+    description: Use /omnicontrol and manage the API
+    default: op

@@ -1,0 +1,1359 @@
+widget "omnicontrol" {
+  size: 3x3
+  minSize: 3x3
+
+  meta {
+    description: "OmniControl — Minecraft server from your phone: TPS, players, memory, worlds and console · Сервер Minecraft с телефона"
+    version: "1.5"
+    license: "MIT"
+    category: "games"
+    owl: 24
+  }
+
+  // ▸▸ ТЕКСТЫ. en — полный набор, ru — перевод. Launcher сам берёт язык телефона
+  //    и откатывается на en, если набора для него нет.
+  strings {
+    en {
+      tab_overview: "Overview"
+      tab_players: "Players"
+      tab_worlds: "Worlds"
+      tab_logs: "Logs"
+      tab_moderation: "Moderation"
+      tab_console: "Console"
+      tab_settings: "Settings"
+
+      lvl_all: "all"
+      lvl_info: "info"
+      lvl_warn: "warn"
+      lvl_error: "errors"
+
+      err_refused: "nothing answers at this address: is the server running? is port 8443 open in the firewall?"
+      err_timeout: "the server did not answer in time: is the address right? is port 8443 forwarded from the internet?"
+      err_dns: "there is no such address — check the spelling"
+      err_selfsigned: "the server uses a self-signed certificate — tap «the server signed its own certificate»"
+      err_http: "this port speaks plain HTTP, not HTTPS — enter the HTTPS port 8443"
+
+      uptime_dh: (d, h) => "${d}d ${h}h"
+      uptime_hm: (h, m) => "${h}h ${m}m"
+      uptime_ms: (m, s) => "${m}m ${s}s"
+      uptime_s: s => "${s}s"
+      seconds: s => "${s}s"
+
+      mode_creative: "creative"
+      mode_survival: "survival"
+      mode_adventure: "adventure"
+      mode_spectator: "spectator"
+      diff_peaceful: "peaceful"
+      diff_easy: "easy"
+      diff_normal: "normal"
+      diff_hard: "hard"
+      env_normal: "overworld"
+      env_nether: "nether"
+      env_end: "the end"
+
+      check_reach: "reach"
+      check_angle: "side hit"
+      check_wall: "through walls"
+      check_nuker: "fast breaking"
+
+      setup_address: "1. Server address"
+      port_hint: "port 8734 is HTTP; the widget needs the HTTPS port 8443"
+      save_address: "save address"
+      address_saved: "address saved — the widget reloads in a second"
+      address_invalid: "an address like https://192.168.1.50:8443 is needed, without spaces or a path"
+      setup_cert: "2. Certificate"
+      cert_normal: "regular, trusted (Cloudflare, Let's Encrypt, Tailscale)"
+      cert_pinned: p => "pinned: ${p}…"
+      cert_other: "The server showed a different certificate:"
+      trust_cert: "trust this certificate"
+      selfsigned_cert: "the server signed its own certificate"
+      unpin_cert: "do not pin (regular certificate)"
+      pin_placeholder: "or paste the SHA-256 fingerprint"
+
+      tile_subtitle: "TPS, players, worlds and console"
+      tile_connect: "tap to connect"
+      err_token: "wrong token"
+      err_forbidden: "no access"
+      err_offline: "no connection"
+      mspt: v => "${v} ms/tick"
+      players_of: (a, b) => "${a}/${b} players"
+      cpu_none: "CPU —"
+      cpu_pct: v => "CPU ${v}%"
+      ram: (u, m) => "RAM ${u} / ${m} GB"
+
+      connect_title: "Connection"
+      connect_steps: "Three steps: the server address, the certificate (if the server signed it itself) and the token."
+      setup_token: "3. Token"
+      token_help: "The token is printed by /omnicontrol token in the server console; it is also in plugins/OmniControl/config.yml. On the phone it is kept encrypted and never lands in the widget file."
+      token_placeholder: "paste the token"
+      token_after: "After the token the widget connects by itself."
+      settings_help: "The address and fingerprint can be changed here, the token with the button below. The address and fingerprint are kept on the phone."
+      change_token: "change token"
+      link_ok: (c, v) => "Connected · reply ${c} · ${v}"
+      cert_mismatch: "The certificate is not the pinned one — tap «trust this certificate» above if this is your server."
+      reply_error: (c, e) => "Reply ${c}: ${e}"
+      waiting: "Waiting for the server…"
+
+      tps_1m: "TPS 1m"
+      tps_5m: "TPS 5m"
+      tps_15m: "TPS 15m"
+      tps_chart: n => "TPS over 15 minutes (${n} points)"
+      cpu: "Processor"
+      no_data: "no data"
+      memory: "Memory"
+      memory_line: (u, m, p) => "${u} / ${m} GB (${p}%)"
+      uptime_label: "Uptime"
+      entities_chunks: "Entities / chunks"
+      plugins: "Plugins"
+      plugins_on: n => "${n} enabled"
+      players: "Players"
+      port_whitelist: "Port / whitelist"
+      on: "on"
+      off: "off"
+      disk: "Disk"
+      disk_free: (f, t) => "${f} GB free of ${t} GB"
+      mode_java: "Mode / Java"
+      lic_online: "licensed"
+      lic_cracked: "cracked"
+      refresh: "refresh"
+      saved: "saved"
+      error_code: (c, e) => "error ${c}: ${e}"
+
+      nobody_online: "nobody is on the server"
+      admin: "admin"
+      ping: v => "${v} ms"
+      player_stats: (hp, maxhp, food, lvl, exp, world, x, y, z) => "❤ ${hp}/${maxhp} · food ${food} · lvl ${lvl} · exp ${exp}% · ${world} ${x} ${y} ${z}"
+      stats_unavailable: "statistics unavailable"
+      playtime: (h, m, d, pk, mk) => "played ${h}h ${m}m · deaths ${d} · kills: ${pk} players, ${mk} mobs"
+      cheat_warning: v => "⚠ possible cheat: ${v}"
+      effects: v => "effects: ${v}"
+      heal: "heal"
+      feed: "feed"
+      deop: "deop"
+      clear_inv: "clear"
+      kick: "kick"
+      ban: "ban"
+      tp_spawn: "tp to spawn"
+      give_placeholder: "give: DIAMOND 64"
+      tp_placeholder: "teleport: X Y Z (into the player's world)"
+      msg_placeholder: "private message…"
+      done: "done"
+
+      storm: "thunder"
+      rain: "rain"
+      clear: "clear"
+      world_info: (diff, env, pl, ent, ch, size) => "${diff} · ${env} · ${pl} players · ${ent} entities · ${ch} chunks · ${size} MB"
+      day: "day"
+      night: "night"
+      autosave: "autosave"
+
+      search: "search"
+      whole_log: "whole log"
+      search_placeholder: "search the logs…"
+      download: "download"
+      download_file: "whole latest.log"
+      downloading: "downloading to Download…"
+      download_failed: (c, e) => "failed: ${c} ${e}"
+      empty_yet: "nothing yet"
+      notify_log_failed: "log download failed: check the connection"
+
+      whitelist_title: "Whitelist"
+      enabled: "enabled"
+      disabled: "disabled"
+      whitelist_off: "turn the whitelist off"
+      whitelist_on: "turn the whitelist on"
+      whitelist_add: "add a name to the whitelist"
+      whitelist_empty: "nobody is whitelisted"
+      remove: "remove"
+      operators: "Operators"
+      operators_empty: "no operators"
+      op_add: "give op: player name"
+      bans: "Bans"
+      bans_empty: "no bans"
+      unban: "unban"
+      ban_reason: (r, s) => "reason: ${r}${s}"
+
+      command_placeholder: "server command, e.g. say hello"
+      command_failed: "command not found or not allowed"
+      chat: "Chat"
+      chat_placeholder: "write to chat…"
+      sent: "sent"
+      events: "Events"
+      quiet: "all quiet"
+      joined: "joined"
+      left: "left"
+      reason_kick: "via OmniControl"
+      reason_ban: "via OmniControl"
+    }
+    ru {
+      tab_overview: "Обзор"
+      tab_players: "Игроки"
+      tab_worlds: "Миры"
+      tab_logs: "Логи"
+      tab_moderation: "Модерация"
+      tab_console: "Консоль"
+      tab_settings: "Настройки"
+
+      lvl_all: "всё"
+      lvl_info: "инфо"
+      lvl_warn: "предупр"
+      lvl_error: "ошибки"
+
+      err_refused: "по этому адресу никто не отвечает: сервер запущен? порт 8443 открыт в файрволе?"
+      err_timeout: "сервер не ответил вовремя: адрес верный? порт 8443 проброшен из интернета?"
+      err_dns: "такого адреса нет — проверьте написание"
+      err_selfsigned: "сервер использует самоподписанный сертификат — нажмите «сервер сам подписал сертификат»"
+      err_http: "на этом порту обычный HTTP, а не HTTPS — впишите HTTPS-порт 8443"
+
+      uptime_dh: (d, h) => "${d}д ${h}ч"
+      uptime_hm: (h, m) => "${h}ч ${m}м"
+      uptime_ms: (m, s) => "${m}м ${s}с"
+      uptime_s: s => "${s}с"
+      seconds: s => "${s}с"
+
+      mode_creative: "креатив"
+      mode_survival: "выживание"
+      mode_adventure: "приключение"
+      mode_spectator: "наблюдатель"
+      diff_peaceful: "мирная"
+      diff_easy: "лёгкая"
+      diff_normal: "обычная"
+      diff_hard: "сложная"
+      env_normal: "обычный"
+      env_nether: "ад"
+      env_end: "край"
+
+      check_reach: "дальность"
+      check_angle: "удар в сторону"
+      check_wall: "сквозь стену"
+      check_nuker: "быстро ломает"
+
+      setup_address: "1. Адрес сервера"
+      port_hint: "порт 8734 — это HTTP; виджету нужен HTTPS-порт 8443"
+      save_address: "сохранить адрес"
+      address_saved: "адрес сохранён — виджет перезагрузится через секунду"
+      address_invalid: "нужен адрес вида https://192.168.1.50:8443, без пробелов и пути"
+      setup_cert: "2. Сертификат"
+      cert_normal: "обычный, доверенный (Cloudflare, Let's Encrypt, Tailscale)"
+      cert_pinned: p => "закреплён: ${p}…"
+      cert_other: "Сервер показал другой сертификат:"
+      trust_cert: "доверять этому сертификату"
+      selfsigned_cert: "сервер сам подписал сертификат"
+      unpin_cert: "не закреплять (обычный сертификат)"
+      pin_placeholder: "или вставьте отпечаток SHA-256"
+
+      tile_subtitle: "TPS, игроки, миры и консоль"
+      tile_connect: "нажми, чтобы подключить"
+      err_token: "токен неверный"
+      err_forbidden: "нет доступа"
+      err_offline: "нет связи"
+      mspt: v => "${v} мс/тик"
+      players_of: (a, b) => "${a}/${b} игроков"
+      cpu_none: "CPU —"
+      cpu_pct: v => "CPU ${v}%"
+      ram: (u, m) => "RAM ${u} / ${m} ГБ"
+
+      connect_title: "Подключение"
+      connect_steps: "Три шага: адрес сервера, сертификат (если сервер подписал его сам) и токен."
+      setup_token: "3. Токен"
+      token_help: "Токен печатает /omnicontrol token в консоли сервера; он же лежит в plugins/OmniControl/config.yml. На телефоне хранится зашифрованным, в файл виджета не попадает."
+      token_placeholder: "вставьте токен"
+      token_after: "После токена виджет подключится сам."
+      settings_help: "Адрес и отпечаток можно менять здесь, токен — кнопкой ниже. Адрес и отпечаток хранятся на телефоне."
+      change_token: "сменить токен"
+      link_ok: (c, v) => "Связь есть · ответ ${c} · ${v}"
+      cert_mismatch: "Сертификат не тот, что закреплён — нажмите «доверять этому сертификату» выше, если это ваш сервер."
+      reply_error: (c, e) => "Ответ ${c}: ${e}"
+      waiting: "Жду ответа сервера…"
+
+      tps_1m: "TPS 1м"
+      tps_5m: "TPS 5м"
+      tps_15m: "TPS 15м"
+      tps_chart: n => "TPS за 15 минут (${n} точек)"
+      cpu: "Процессор"
+      no_data: "нет данных"
+      memory: "Память"
+      memory_line: (u, m, p) => "${u} / ${m} ГБ (${p}%)"
+      uptime_label: "Аптайм"
+      entities_chunks: "Сущности / чанки"
+      plugins: "Плагины"
+      plugins_on: n => "${n} включено"
+      players: "Игроки"
+      port_whitelist: "Порт / whitelist"
+      on: "вкл"
+      off: "выкл"
+      disk: "Диск"
+      disk_free: (f, t) => "${f} ГБ свободно из ${t} ГБ"
+      mode_java: "Режим / Java"
+      lic_online: "лицензия"
+      lic_cracked: "пиратка"
+      refresh: "обновить"
+      saved: "сохранено"
+      error_code: (c, e) => "ошибка ${c}: ${e}"
+
+      nobody_online: "никого нет на сервере"
+      admin: "админ"
+      ping: v => "${v} мс"
+      player_stats: (hp, maxhp, food, lvl, exp, world, x, y, z) => "❤ ${hp}/${maxhp} · еда ${food} · ур. ${lvl} · опыт ${exp}% · ${world} ${x} ${y} ${z}"
+      stats_unavailable: "статистика недоступна"
+      playtime: (h, m, d, pk, mk) => "наиграно ${h}ч ${m}м · смертей ${d} · убито: ${pk} игроков, ${mk} мобов"
+      cheat_warning: v => "⚠ возможен чит: ${v}"
+      effects: v => "эффекты: ${v}"
+      heal: "лечить"
+      feed: "кормить"
+      deop: "снять op"
+      clear_inv: "очистить"
+      kick: "кик"
+      ban: "бан"
+      tp_spawn: "тп к спавну"
+      give_placeholder: "выдать: DIAMOND 64"
+      tp_placeholder: "телепорт: X Y Z (в мир игрока)"
+      msg_placeholder: "личное сообщение…"
+      done: "готово"
+
+      storm: "гроза"
+      rain: "дождь"
+      clear: "ясно"
+      world_info: (diff, env, pl, ent, ch, size) => "${diff} · ${env} · ${pl} игроков · ${ent} сущностей · ${ch} чанков · ${size} МБ"
+      day: "день"
+      night: "ночь"
+      autosave: "автосейв"
+
+      search: "поиск"
+      whole_log: "весь лог"
+      search_placeholder: "искать в логах…"
+      download: "скачать"
+      download_file: "весь latest.log"
+      downloading: "скачиваю в Download…"
+      download_failed: (c, e) => "не вышло: ${c} ${e}"
+      empty_yet: "пока пусто"
+      notify_log_failed: "лог не скачался: проверьте связь"
+
+      whitelist_title: "Вайтлист"
+      enabled: "включён"
+      disabled: "выключен"
+      whitelist_off: "выключить вайтлист"
+      whitelist_on: "включить вайтлист"
+      whitelist_add: "добавить имя в вайтлист"
+      whitelist_empty: "в вайтлисте никого"
+      remove: "убрать"
+      operators: "Операторы"
+      operators_empty: "операторов нет"
+      op_add: "выдать op: имя игрока"
+      bans: "Баны"
+      bans_empty: "банов нет"
+      unban: "разбан"
+      ban_reason: (r, s) => "причина: ${r}${s}"
+
+      command_placeholder: "команда сервера, например: say привет"
+      command_failed: "команда не найдена или нет прав"
+      chat: "Чат"
+      chat_placeholder: "написать в чат…"
+      sent: "отправлено"
+      events: "События"
+      quiet: "пока тихо"
+      joined: "зашёл"
+      left: "вышел"
+      reason_kick: "из OmniControl"
+      reason_ban: "из OmniControl"
+    }
+  }
+
+  // ▸▸ ПОДКЛЮЧЕНИЕ. Адрес можно поменять прямо на телефоне:
+  //    Настройки → «Сервер» → вписать адрес. Плагин OmniControl по умолчанию
+  //    отдаёт HTTPS на порту 8443, поэтому обычно это
+  //      https://192.168.1.50:8443   (домашняя сеть)
+  //      https://mc.example.com      (Cloudflare Tunnel, Caddy, Tailscale)
+  //    Без слэша на конце.
+  let api = "https://mc.example.com"
+
+  // ▸▸ СЕРТИФИКАТ. Плагин делает самоподписанный сертификат сам и печатает
+  //    его SHA-256 в консоль сервера (и в plugins/OmniControl/certificate-sha256.txt).
+  //    Отпечаток вводится на телефоне в Настройках, здесь его хранить не нужно.
+  //    Пусто = обычный сертификат (Cloudflare, Let's Encrypt, Tailscale).
+  state cert = "" persist
+  let certpin = cert == "" ? null : cert
+
+  // Отпечаток, который сервер показал при несовпадении (его печатает сам лаунчер).
+  let shownPin = find(split(st.err ?? "", " "), w => len(w) == 64)
+  let certProblem = contains(st.err ?? "", "pinned one")
+
+  // Понятная подсказка вместо английского текста ошибки, когда связи нет.
+  let errText = st == null ? "" : lower(st.err ?? "")
+  let errHint = contains(errText, "refused")
+    ? str.err_refused
+    : contains(errText, "timed out") || contains(errText, "timeout")
+      ? str.err_timeout
+      : contains(errText, "unable to resolve") || contains(errText, "unknown host")
+        ? str.err_dns
+        : contains(errText, "trust anchor") || contains(errText, "certification path")
+          ? str.err_selfsigned
+          : contains(errText, "tls packet") || contains(errText, "cleartext")
+            ? str.err_http
+            : ""
+
+  // Токен вводится на телефоне и лежит там зашифрованным, не в этом файле.
+  state token = null secret
+  state tab = "ov"
+  state sel = ""
+  state act = null
+  state cres = null
+  state adr = ""
+  state addrok = 0
+  state lvl = "INFO"
+  state lq = ""
+  state dl = null
+
+  let tabs = [["ov", str.tab_overview], ["pl", str.tab_players], ["wo", str.tab_worlds], ["lg", str.tab_logs], ["md", str.tab_moderation], ["cn", str.tab_console], ["set", str.tab_settings]]
+  let lvls = [["TRACE", str.lvl_all], ["INFO", str.lvl_info], ["WARN", str.lvl_warn], ["ERROR", str.lvl_error]]
+
+  source st = http(token == null ? null : "${api}/api/v1/status?lang=${enc(lang())}", {Authorization: "Bearer ${token}"}, pin: certpin) every 10s timeout 15s json status
+  source pl = http(token == null ? null : "${api}/api/v1/players?lang=${enc(lang())}", {Authorization: "Bearer ${token}"}, pin: certpin) every 20s timeout 15s json status
+  source wo = http(token == null ? null : "${api}/api/v1/worlds?lang=${enc(lang())}", {Authorization: "Bearer ${token}"}, pin: certpin) every 60s timeout 15s json status
+  source mx = http(token == null ? null : "${api}/api/v1/metrics?minutes=15&lang=${enc(lang())}", {Authorization: "Bearer ${token}"}, pin: certpin) every 2m timeout 15s json status
+  source ch = http(token == null || tab != "cn" ? null : "${api}/api/v1/chat?limit=15&lang=${enc(lang())}", {Authorization: "Bearer ${token}"}, pin: certpin) every 15s timeout 15s json status
+  source ev = http(token == null || tab != "cn" ? null : "${api}/api/v1/events/history?types=join,quit,death&limit=6&lang=${enc(lang())}", {Authorization: "Bearer ${token}"}, pin: certpin) every 30s timeout 15s json status
+  source lg = http(token == null || tab != "lg" ? null : "${api}/api/v1/logs?limit=80&level=${enc(lvl)}&q=${enc(lq)}&lang=${enc(lang())}", {Authorization: "Bearer ${token}"}, pin: certpin) every 10s timeout 15s json status
+  source wl = http(token == null || tab != "md" ? null : "${api}/api/v1/whitelist?lang=${enc(lang())}", {Authorization: "Bearer ${token}"}, pin: certpin) every 60s timeout 15s json status
+  source bn = http(token == null || tab != "md" ? null : "${api}/api/v1/bans?lang=${enc(lang())}", {Authorization: "Bearer ${token}"}, pin: certpin) every 60s timeout 15s json status
+  source opl = http(token == null || tab != "md" ? null : "${api}/api/v1/ops?lang=${enc(lang())}", {Authorization: "Bearer ${token}"}, pin: certpin) every 60s timeout 15s json status
+
+  // Кнопка «скачать» получает одноразовую ссылку (токен в команду не попадает),
+  // а curl забирает файл по HTTPS с проверкой ключа сервера и кладёт его
+  // в память телефона открытым текстом: /sdcard/Download/omnicontrol-logs-….log
+  on dl {
+    if value.ok {
+      let code = get(value.out ?? {}, "code", "")
+      let key = get(value.out ?? {}, "pin", "")
+      if code != "" {
+        run("curl -fsS --connect-timeout 10 -m 25 " + (certpin == null || key == "" ? "" : "-k --pinnedpubkey " + sh(key) + " ") + "-o /sdcard/Download/omnicontrol-logs-$(date +%F_%H-%M-%S).log " + sh("${api}/api/v1/logs/download/${enc(code)}") + " || omalauncher notify OmniControl ${sh(str.notify_log_failed)}")
+      }
+    }
+  }
+
+  let srv = st.out ?? {}
+  let mem = srv.memory ?? {}
+  let usedMb = get(mem, "usedMb", 0)
+  let maxMb = get(mem, "maxMb", 1)
+  let memFrac = usedMb / (maxMb > 0 ? maxMb : 1)
+  let tps = get(srv.tps ?? {}, "1m", 0)
+  let tps5 = get(srv.tps ?? {}, "5m", 0)
+  let tps15 = get(srv.tps ?? {}, "15m", 0)
+  let up = get(srv, "uptimeSeconds", 0)
+  let uptime = up >= 86400 ? str.uptime_dh(floor(up / 86400), floor(up % 86400 / 3600)) : up >= 3600 ? str.uptime_hm(floor(up / 3600), floor(up % 3600 / 60)) : up >= 60 ? str.uptime_ms(floor(up / 60), floor(up % 60)) : str.uptime_s(up)
+  let good = st != null && st.ok
+  let players = pl.ok ? (pl.out ?? []) : []
+  let worlds = wo.ok ? (wo.out ?? []) : []
+  let series = get(mx.out ?? {}, "samples", []).map(x => get(x.tps ?? {}, "1m", 0))
+  let chat = (get(ch.out ?? {}, "items", [])).reverse()
+  let events = (get(ev.out ?? {}, "items", [])).reverse()
+  let logs = (get(lg.out ?? {}, "items", [])).reverse()
+  let wlItems = get(wl.out ?? {}, "items", [])
+  let bans = get(bn.out ?? {}, "items", [])
+  let ops = get(opl.out ?? {}, "items", [])
+  let disk = srv.disk ?? {}
+  let gms = {CREATIVE: str.mode_creative, SURVIVAL: str.mode_survival, ADVENTURE: str.mode_adventure, SPECTATOR: str.mode_spectator}
+  let diffs = {PEACEFUL: str.diff_peaceful, EASY: str.diff_easy, NORMAL: str.diff_normal, HARD: str.diff_hard}
+  let envs = {NORMAL: str.env_normal, NETHER: str.env_nether, THE_END: str.env_end}
+  let checkNames = {reach: str.check_reach, angle: str.check_angle, wall: str.check_wall, nuker: str.check_nuker}
+
+  // Карточка «сервер + сертификат»: одна и та же на экране подключения
+  // и во вкладке «Настройки», чтобы всё настраивалось с телефона.
+  component NetSetup {
+    Column {
+      gap: 6
+      padding: 12
+      background: alpha(surface, 0.4)
+      radius: 12 * corners
+
+      Text { text: str.setup_address; style: label; color: muted }
+      Text { text: api; style: small; color: muted; font: mono; maxLines: 1 }
+      if endsWith(api, ":8734") {
+        Text { text: str.port_hint; style: small; color: yellow }
+      }
+      Input {
+        placeholder: "https://192.168.1.50:8443"
+        clear: true
+        onChange: adr = value
+        onSubmit: {
+          adr = lower(trim(value))
+          adr = endsWith(adr, "/") ? sub(adr, 0, len(adr) - 1) : adr
+          // Виджет отправляет токен только по https, поэтому http://
+          // превращаем в https:// (плагин слушает и его, на порту 8443).
+          adr = startsWith(adr, "http://") ? "https://" + sub(adr, 7) : adr
+          adr = startsWith(adr, "https://") ? adr : "https://" + adr
+          if len(adr) > 9 && !contains(adr, " ") {
+            run("~/.local/bin/omnicontrol-set-address ${sh(adr)}")
+            addrok = 1
+          } else {
+            addrok = -1
+          }
+        }
+      }
+      Row {
+        gap: 8
+        Button {
+          text: str.save_address
+          onTap: {
+            adr = lower(trim(adr))
+            adr = endsWith(adr, "/") ? sub(adr, 0, len(adr) - 1) : adr
+            adr = startsWith(adr, "http://") ? "https://" + sub(adr, 7) : adr
+            adr = startsWith(adr, "https://") ? adr : "https://" + adr
+            if len(adr) > 9 && !contains(adr, " ") {
+              run("~/.local/bin/omnicontrol-set-address ${sh(adr)}")
+              addrok = 1
+            } else {
+              addrok = -1
+            }
+          }
+        }
+      }
+      if addrok == 1 {
+        Text { text: str.address_saved; style: small; color: green }
+      } else if addrok == -1 {
+        Text { text: str.address_invalid; style: small; color: red }
+      }
+
+      Text { text: str.setup_cert; style: label; color: muted }
+      Text {
+        text: cert == "" ? str.cert_normal : str.cert_pinned(take(cert, 8))
+        style: small
+        color: muted
+        maxLines: 1
+      }
+      if token != null && certProblem && shownPin != null {
+        Text { text: str.cert_other; style: small; color: yellow }
+        Text { text: shownPin; font: mono; style: small; maxLines: 2 }
+        Button {
+          text: str.trust_cert
+          color: green
+          onTap: { cert = shownPin; haptic(); refresh() }
+        }
+      }
+      if cert == "" {
+        Button {
+          text: str.selfsigned_cert
+          onTap: {
+            haptic()
+            cert = "0000000000000000000000000000000000000000000000000000000000000000"
+            refresh()
+          }
+        }
+      } else {
+        Button {
+          text: str.unpin_cert
+          onTap: { cert = ""; refresh() }
+        }
+      }
+      Input {
+        placeholder: str.pin_placeholder
+        clear: true
+        onSubmit: { cert = replace(trim(value), ":", ""); refresh() }
+      }
+    }
+  }
+
+  onTap: screen()
+
+  Column {
+    gap: 4
+    fill: height
+
+    Row {
+      gap: 6
+      align: center
+      Text { text: "●"; fontSize: 13; color: token == null || st == null ? muted : good ? green : red }
+      Text { text: srv.server.name ?? "OmniControl"; style: body; bold: true; weight: 1; maxLines: 1 }
+      Text { text: good ? srv.server.minecraftVersion ?? "" : ""; style: small; color: muted; maxLines: 1 }
+    }
+
+    if token == null {
+      Text { text: str.tile_subtitle; style: small; color: muted }
+      Text { text: str.tile_connect; style: body; color: accent; weight: 1 }
+    } else if !good {
+      Text {
+        text: st == null ? "…" : st.code == 401 ? str.err_token : st.code == 403 ? str.err_forbidden : str.err_offline
+        style: title
+        color: st == null ? muted : red
+      }
+      Text {
+        text: st == null ? "" : take(str(st.err ?? st.out ?? ""), 120)
+        style: small
+        color: muted
+        maxLines: 2
+        weight: 1
+      }
+    } else {
+      Row {
+        gap: 10
+        align: bottom
+        Text {
+          text: fixed(tps, 1)
+          fontSize: 42
+          bold: true
+          color: tps >= 19 ? green : tps >= 15 ? yellow : red
+        }
+        Column {
+          gap: 0
+          Text { text: "TPS"; style: label; color: muted }
+          Text { text: str.mspt(fixed(srv.mspt, 0)); style: small; color: muted }
+        }
+      }
+
+      Row {
+        gap: 8
+        Text { text: str.players_of(srv.server.online ?? 0, srv.server.maxPlayers ?? 0); style: small }
+        Text { text: "·"; style: small; color: muted }
+        Text {
+          text: srv.cpu == null ? str.cpu_none : str.cpu_pct(fixed(srv.cpu, 0))
+          style: small
+          color: muted
+        }
+      }
+
+      Progress { value: usedMb; max: maxMb > 0 ? maxMb : 1; color: memFrac > 0.85 ? red : accent }
+
+      Text {
+        text: str.ram(fixed(usedMb / 1024, 1), fixed(maxMb / 1024, 1)) + " · " + uptime
+        style: small
+        color: muted
+        maxLines: 1
+      }
+
+      if len(series) > 1 {
+        Sparkline { values: series; min: 0; max: 20; color: accent; area: true }
+      }
+    }
+  }
+
+  screen {
+    title: "OmniControl"
+
+    Column {
+      gap: 8
+
+      if token != null {
+        Row {
+          gap: 14
+          scroll: true
+          for t in tabs key t[0] {
+            Text {
+              text: t[1]
+              style: body
+              bold: tab == t[0]
+              color: tab == t[0] ? accent : muted
+              onTap: { tab = t[0]; act = null; cres = null; sel = "" }
+            }
+          }
+        }
+      }
+
+      if token == null {
+        Column {
+          scroll: true
+          weight: 1
+          gap: 10
+          padding: 14
+          background: alpha(surface, 0.55)
+          radius: 14 * corners
+          Text { text: str.connect_title; style: title }
+          Text {
+            text: str.connect_steps
+            style: small
+            color: muted
+          }
+          NetSetup { }
+          Text { text: str.setup_token; style: label; color: muted }
+          Text {
+            text: str.token_help
+            style: small
+            color: muted
+          }
+          Input {
+            placeholder: str.token_placeholder
+            password: true
+            focus: true
+            clear: true
+            onSubmit: { token = trim(value); act = null; refresh() }
+          }
+          Text { text: str.token_after; style: small; color: muted }
+        }
+      } else if tab == "ov" {
+        Column {
+          scroll: true
+          weight: 1
+          gap: 10
+          onPull: refresh()
+
+          Row {
+            gap: 14
+            Column {
+              gap: 0
+              weight: 1
+              Text { text: fixed(tps, 1); style: title; color: tps >= 19 ? green : tps >= 15 ? yellow : red }
+              Text { text: str.tps_1m; style: label; color: muted }
+            }
+            Column {
+              gap: 0
+              weight: 1
+              Text { text: fixed(tps5, 1); style: title; color: tps5 >= 19 ? green : tps5 >= 15 ? yellow : red }
+              Text { text: str.tps_5m; style: label; color: muted }
+            }
+            Column {
+              gap: 0
+              weight: 1
+              Text { text: fixed(tps15, 1); style: title; color: tps15 >= 19 ? green : tps15 >= 15 ? yellow : red }
+              Text { text: str.tps_15m; style: label; color: muted }
+            }
+            Column {
+              gap: 0
+              weight: 1
+              Text { text: fixed(srv.mspt, 1); style: title; color: srv.mspt > 40 ? yellow : foreground }
+              Text { text: "MSPT"; style: label; color: muted }
+            }
+          }
+
+          if len(series) > 1 {
+            Sparkline { values: series; min: 0; max: 20; color: accent; area: true }
+            Text { text: str.tps_chart(len(series)); style: small; color: muted }
+          }
+
+          Column {
+            gap: 4
+            Text { text: str.cpu; style: label; color: muted }
+            Progress { value: srv.cpu ?? 0; max: 100; color: (srv.cpu ?? 0) > 85 ? red : accent }
+            Text {
+              text: srv.cpu == null ? str.no_data : str.cpu_pct(fixed(srv.cpu, 1))
+              style: small
+              color: muted
+            }
+          }
+
+          Column {
+            gap: 4
+            Text { text: str.memory; style: label; color: muted }
+            Progress { value: usedMb; max: maxMb > 0 ? maxMb : 1; color: memFrac > 0.85 ? red : accent }
+            Text {
+              text: str.memory_line(fixed(usedMb / 1024, 2), fixed(maxMb / 1024, 2), fixed(memFrac * 100, 0))
+              style: small
+              color: muted
+            }
+          }
+
+          Row {
+            gap: 8
+            Text { text: str.uptime_label; style: small; color: muted; weight: 1 }
+            Text { text: uptime; style: small }
+          }
+          Row {
+            gap: 8
+            Text { text: str.entities_chunks; style: small; color: muted; weight: 1 }
+            Text { text: "${fmtNum(srv.entities ?? 0)} / ${fmtNum(srv.chunks ?? 0)}"; style: small }
+          }
+          Row {
+            gap: 8
+            Text { text: str.plugins; style: small; color: muted; weight: 1 }
+            Text { text: str.plugins_on(len(srv.plugins ?? [])); style: small }
+          }
+          Row {
+            gap: 8
+            Text { text: str.players; style: small; color: muted; weight: 1 }
+            Text { text: "${srv.server.online ?? 0} / ${srv.server.maxPlayers ?? 0}"; style: small }
+          }
+          Row {
+            gap: 8
+            Text { text: str.port_whitelist; style: small; color: muted; weight: 1 }
+            Text { text: "${srv.server.port ?? ""} · ${srv.server.whitelist ? str.on : str.off}"; style: small }
+          }
+          Row {
+            gap: 8
+            Text { text: str.disk; style: small; color: muted; weight: 1 }
+            Text {
+              text: str.disk_free(fixed(get(disk, "freeMb", 0) / 1024, 1), fixed(get(disk, "totalMb", 0) / 1024, 1))
+              style: small
+              color: get(disk, "usedPct", 0) > 90 ? red : foreground
+            }
+          }
+          Row {
+            gap: 8
+            Text { text: str.mode_java; style: small; color: muted; weight: 1 }
+            Text { text: "${srv.server.onlineMode ? str.lic_online : str.lic_cracked} · ${srv.javaVersion ?? "—"}"; style: small }
+          }
+
+          Row {
+            gap: 8
+            Button { text: str.refresh; onTap: refresh() }
+            Button { text: "save-all"; onTap: act = post("${api}/api/v1/server/save?lang=${enc(lang())}", null, {Authorization: "Bearer ${token}"}, pin: certpin) }
+          }
+          if act != null {
+            Text {
+              text: act.ok ? str.saved : str.error_code(act.code, take(act.err ?? "", 120))
+              style: small
+              color: act.ok ? green : red
+            }
+          }
+        }
+      } else if tab == "pl" {
+        Column {
+          scroll: true
+          weight: 1
+          gap: 10
+          onPull: refresh()
+
+          if len(players) == 0 {
+            Text { text: st != null && st.ok ? str.nobody_online : str.no_data; style: body; color: muted }
+          }
+
+          for p in players key p.name {
+            Column {
+              gap: 6
+              padding: [10, 8]
+              background: alpha(surface, sel == p.name ? 0.75 : 0.4)
+              radius: 12 * corners
+
+              Row {
+                gap: 8
+                align: center
+                Box {
+                  width: 28
+                  height: 28
+                  radius: 8 * corners
+                  background: alpha(accent, 0.22)
+                  align: center
+                  Text { text: take(p.name, 1); style: body; bold: true; color: accent }
+                }
+                if !p.op && p.suspicion != null && p.suspicion.possible {
+                  Text { text: "⚠"; style: small; color: red }
+                }
+                Text { text: p.name; style: body; bold: true; weight: 1; maxLines: 1 }
+                Text { text: p.op ? str.admin : get(gms, p.gameMode, p.gameMode); style: small; color: p.op ? accent : muted }
+                Text { text: str.ping(p.ping); style: small; color: p.ping > 150 ? yellow : muted }
+                Text { text: sel == p.name ? "▴" : "▾"; style: small; color: muted }
+                onTap: sel = sel == p.name ? "" : p.name
+              }
+
+              if sel == p.name {
+                Column {
+                  gap: 6
+                  Text {
+                    text: str.player_stats(fixed(p.health, 0), fixed(p.maxHealth, 0), p.food, p.level, fixed(p.experience * 100, 0), p.world, fixed(p.x, 0), fixed(p.y, 0), fixed(p.z, 0))
+                    style: small
+                    color: muted
+                  }
+                  Text {
+                    text: p.playedTicks < 0
+                      ? str.stats_unavailable
+                      : str.playtime(floor(p.playedTicks / 72000), floor(p.playedTicks % 72000 / 1200), p.deaths, p.playerKills, p.mobKills)
+                    style: small
+                    color: muted
+                    maxLines: 2
+                  }
+                  if !p.op && p.suspicion != null && p.suspicion.possible {
+                    Text {
+                      text: str.cheat_warning(join((p.suspicion.flags ?? []).map(f => "${get(checkNames, f.check, f.check)} ×${f.count} (${f.detail})"), ", "))
+                      style: small
+                      color: red
+                      maxLines: 3
+                    }
+                  }
+                  if len(p.effects ?? []) > 0 {
+                    Text {
+                      text: str.effects(join((p.effects ?? []).map(e => "${e.type} ${e.amplifier + 1} (${str.seconds(floor(e.duration / 20))})"), ", "))
+                      style: small
+                      color: blue
+                      maxLines: 3
+                    }
+                  }
+                  if p.address != null {
+                    Text { text: "IP ${p.address}"; style: small; color: muted }
+                  }
+                  Row {
+                    gap: 6
+                    Button {
+                      text: str.heal
+                      onTap: act = post("${api}/api/v1/players/${enc(p.name)}/heal?lang=${enc(lang())}", null, {Authorization: "Bearer ${token}"}, pin: certpin)
+                    }
+                    Button {
+                      text: str.feed
+                      onTap: act = post("${api}/api/v1/players/${enc(p.name)}/feed?lang=${enc(lang())}", null, {Authorization: "Bearer ${token}"}, pin: certpin)
+                    }
+                    Button {
+                      text: p.gameMode == "CREATIVE" ? str.mode_survival : str.mode_creative
+                      onTap: act = post("${api}/api/v1/players/${enc(p.name)}/gamemode?lang=${enc(lang())}", {mode: p.gameMode == "CREATIVE" ? "survival" : "creative"}, {Authorization: "Bearer ${token}"}, pin: certpin)
+                    }
+                  }
+                  Row {
+                    gap: 6
+                    Button {
+                      text: p.op ? str.deop : "op"
+                      onTap: act = post("${api}/api/v1/players/${enc(p.name)}/op?lang=${enc(lang())}", {value: !p.op}, {Authorization: "Bearer ${token}"}, pin: certpin)
+                    }
+                    Button {
+                      text: str.clear_inv
+                      color: yellow
+                      onTap: { haptic(); act = post("${api}/api/v1/players/${enc(p.name)}/clear?lang=${enc(lang())}", null, {Authorization: "Bearer ${token}"}, pin: certpin) }
+                    }
+                  }
+                  Row {
+                    gap: 6
+                    Button {
+                      text: str.kick
+                      color: yellow
+                      onTap: { haptic(); act = post("${api}/api/v1/players/${enc(p.name)}/kick?lang=${enc(lang())}", {reason: str.reason_kick}, {Authorization: "Bearer ${token}"}, pin: certpin) }
+                    }
+                    Button {
+                      text: str.ban
+                      color: red
+                      onTap: { haptic(); act = post("${api}/api/v1/players/${enc(p.name)}/ban?lang=${enc(lang())}", {reason: str.reason_ban}, {Authorization: "Bearer ${token}"}, pin: certpin) }
+                    }
+                    Button {
+                      text: str.tp_spawn
+                      onTap: act = post("${api}/api/v1/players/${enc(p.name)}/teleport?lang=${enc(lang())}", {world: p.world, x: 0, y: 100, z: 0}, {Authorization: "Bearer ${token}"}, pin: certpin)
+                    }
+                  }
+                  Input {
+                    placeholder: str.give_placeholder
+                    clear: true
+                    onSubmit: {
+                      let g = split(trim(value), " ")
+                      act = post("${api}/api/v1/players/${enc(p.name)}/give?lang=${enc(lang())}", {item: g[0] ?? "", amount: num(g[1] ?? "", 1)}, {Authorization: "Bearer ${token}"}, pin: certpin)
+                    }
+                  }
+                  Input {
+                    placeholder: str.tp_placeholder
+                    clear: true
+                    onSubmit: {
+                      let c = split(trim(value), " ")
+                      act = post("${api}/api/v1/players/${enc(p.name)}/teleport?lang=${enc(lang())}", {world: p.world, x: num(c[0] ?? "", 0), y: num(c[1] ?? "", 100), z: num(c[2] ?? "", 0)}, {Authorization: "Bearer ${token}"}, pin: certpin)
+                    }
+                  }
+                  Input {
+                    placeholder: str.msg_placeholder
+                    clear: true
+                    onSubmit: act = post("${api}/api/v1/players/${enc(p.name)}/message?lang=${enc(lang())}", {message: value}, {Authorization: "Bearer ${token}"}, pin: certpin)
+                  }
+                  if act != null {
+                    Text {
+                      text: act.ok ? str.done : str.error_code(act.code, take(act.err ?? act.out ?? "", 120))
+                      style: small
+                      color: act.ok ? green : red
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      } else if tab == "wo" {
+        Column {
+          scroll: true
+          weight: 1
+          gap: 14
+          onPull: refresh()
+
+          for w in worlds key w.name {
+            Column {
+              gap: 6
+              padding: [10, 8]
+              background: alpha(surface, 0.4)
+              radius: 12 * corners
+              Row {
+                gap: 8
+                Text { text: w.name; style: body; bold: true; weight: 1; maxLines: 1 }
+                Text {
+                  text: "${pad(floor((w.time / 1000 + 6) % 24), 2, "0")}:${pad(floor(w.time % 1000 * 0.06), 2, "0")}"
+                  style: small
+                  font: mono
+                  color: muted
+                }
+                Text { text: w.thundering ? str.storm : w.storm ? str.rain : str.clear; style: small; color: w.storm ? blue : muted }
+              }
+              Text {
+                text: str.world_info(get(diffs, w.difficulty, w.difficulty), get(envs, w.environment, w.environment), w.players, fmtNum(w.entities), fmtNum(w.loadedChunks), w.sizeMb == null ? "…" : fixed(w.sizeMb, 1))
+                style: small
+                color: muted
+              }
+              Row {
+                gap: 6
+                Button {
+                  text: str.day
+                  onTap: act = post("${api}/api/v1/worlds/${enc(w.name)}/time?lang=${enc(lang())}", {value: "day"}, {Authorization: "Bearer ${token}"}, pin: certpin)
+                }
+                Button {
+                  text: str.night
+                  onTap: act = post("${api}/api/v1/worlds/${enc(w.name)}/time?lang=${enc(lang())}", {value: "night"}, {Authorization: "Bearer ${token}"}, pin: certpin)
+                }
+                Button {
+                  text: str.clear
+                  onTap: act = post("${api}/api/v1/worlds/${enc(w.name)}/weather?lang=${enc(lang())}", {weather: "clear"}, {Authorization: "Bearer ${token}"}, pin: certpin)
+                }
+                Button {
+                  text: str.rain
+                  onTap: act = post("${api}/api/v1/worlds/${enc(w.name)}/weather?lang=${enc(lang())}", {weather: "rain"}, {Authorization: "Bearer ${token}"}, pin: certpin)
+                }
+              }
+              Row {
+                gap: 6
+                Button {
+                  text: str.diff_peaceful
+                  onTap: act = post("${api}/api/v1/worlds/${enc(w.name)}/difficulty?lang=${enc(lang())}", {difficulty: "peaceful"}, {Authorization: "Bearer ${token}"}, pin: certpin)
+                }
+                Button {
+                  text: str.diff_normal
+                  onTap: act = post("${api}/api/v1/worlds/${enc(w.name)}/difficulty?lang=${enc(lang())}", {difficulty: "normal"}, {Authorization: "Bearer ${token}"}, pin: certpin)
+                }
+                Button {
+                  text: str.diff_hard
+                  onTap: act = post("${api}/api/v1/worlds/${enc(w.name)}/difficulty?lang=${enc(lang())}", {difficulty: "hard"}, {Authorization: "Bearer ${token}"}, pin: certpin)
+                }
+              }
+              Row {
+                gap: 6
+                Button {
+                  text: "PvP ${w.pvp ? str.on : str.off}"
+                  onTap: act = post("${api}/api/v1/worlds/${enc(w.name)}/pvp?lang=${enc(lang())}", {enabled: !w.pvp}, {Authorization: "Bearer ${token}"}, pin: certpin)
+                }
+                Button {
+                  text: "${str.autosave} ${w.autoSave ? str.on : str.off}"
+                  onTap: act = post("${api}/api/v1/worlds/${enc(w.name)}/autosave?lang=${enc(lang())}", {enabled: !w.autoSave}, {Authorization: "Bearer ${token}"}, pin: certpin)
+                }
+              }
+            }
+          }
+          if act != null {
+            Text {
+              text: act.ok ? str.done : str.error_code(act.code, take(act.err ?? "", 120))
+              style: small
+              color: act.ok ? green : red
+            }
+          }
+        }
+      } else if tab == "lg" {
+        Column {
+          scroll: true
+          weight: 1
+          gap: 8
+          onPull: refresh()
+
+          Row {
+            gap: 12
+            for f in lvls key f[0] {
+              Text {
+                text: f[1]
+                style: small
+                bold: lvl == f[0]
+                color: lvl == f[0] ? accent : muted
+                onTap: { lvl = f[0]; refresh() }
+              }
+            }
+          }
+          Row {
+            gap: 8
+            Text { text: str.search; style: small; color: muted; weight: 1 }
+            Text { text: lq == "" ? str.whole_log : "«${lq}»"; style: small; color: muted; maxLines: 1 }
+          }
+          Input {
+            placeholder: str.search_placeholder
+            clear: true
+            onSubmit: { lq = trim(value); refresh() }
+          }
+          Row {
+            gap: 8
+            Button {
+              text: str.download
+              onTap: dl = post("${api}/api/v1/logs/download-token?lang=${enc(lang())}", {source: "buffer", level: lvl, q: lq}, {Authorization: "Bearer ${token}"}, pin: certpin)
+            }
+            Button {
+              text: str.download_file
+              onTap: dl = post("${api}/api/v1/logs/download-token?lang=${enc(lang())}", {source: "file"}, {Authorization: "Bearer ${token}"}, pin: certpin)
+            }
+          }
+          if dl != null {
+            Text {
+              text: dl.ok ? str.downloading : str.download_failed(dl.code, take(dl.err ?? "", 100))
+              style: small
+              color: dl.ok ? muted : red
+            }
+          }
+
+          if len(logs) == 0 {
+            Text { text: lg.ok ? str.empty_yet : str.no_data; style: body; color: muted }
+          }
+          for l in logs key l.id {
+            Column {
+              gap: 2
+              padding: [8, 6]
+              background: alpha(surface, l.level == "ERROR" ? 0.6 : 0.35)
+              radius: 10 * corners
+              Row {
+                gap: 8
+                Text { text: sub(l.time ?? "", 11, 19); style: small; font: mono; color: muted }
+                Text {
+                  text: l.level ?? ""
+                  style: small
+                  color: l.level == "ERROR" || l.level == "SEVERE" ? red : l.level == "WARN" || l.level == "WARNING" ? yellow : muted
+                }
+                Text { text: l.logger ?? ""; style: small; color: muted; maxLines: 1; weight: 1 }
+              }
+              Text { text: take(l.message ?? "", 500); style: small; maxLines: 4 }
+            }
+          }
+        }
+      } else if tab == "md" {
+        Column {
+          scroll: true
+          weight: 1
+          gap: 10
+          onPull: refresh()
+
+          Column {
+            gap: 6
+            padding: 10
+            background: alpha(surface, 0.4)
+            radius: 12 * corners
+            Row {
+              gap: 8
+              Text { text: str.whitelist_title; style: body; bold: true; weight: 1 }
+              Text { text: srv.server.whitelist ? str.enabled : str.disabled; style: small; color: srv.server.whitelist ? green : muted }
+            }
+            Button {
+              text: srv.server.whitelist ? str.whitelist_off : str.whitelist_on
+              onTap: act = post("${api}/api/v1/server/whitelist?lang=${enc(lang())}", {enabled: !(srv.server.whitelist ?? false)}, {Authorization: "Bearer ${token}"}, pin: certpin)
+            }
+            Input {
+              placeholder: str.whitelist_add
+              clear: true
+              onSubmit: act = post("${api}/api/v1/whitelist?lang=${enc(lang())}", {name: trim(value)}, {Authorization: "Bearer ${token}"}, pin: certpin)
+            }
+            if len(wlItems) == 0 {
+              Text { text: str.whitelist_empty; style: small; color: muted }
+            }
+            for n in wlItems key n {
+              Row {
+                gap: 8
+                Text { text: n; style: small; weight: 1 }
+                Button {
+                  text: str.remove
+                  color: yellow
+                  onTap: act = post("${api}/api/v1/whitelist/${enc(n)}?lang=${enc(lang())}", null, {Authorization: "Bearer ${token}"}, pin: certpin, method: "DELETE")
+                }
+              }
+            }
+          }
+
+          Column {
+            gap: 6
+            padding: 10
+            background: alpha(surface, 0.4)
+            radius: 12 * corners
+            Text { text: str.operators; style: body; bold: true }
+            if len(ops) == 0 {
+              Text { text: str.operators_empty; style: small; color: muted }
+            }
+            for n in ops key n {
+              Row {
+                gap: 8
+                Text { text: n; style: small; weight: 1 }
+                Button {
+                  text: str.deop
+                  color: yellow
+                  onTap: act = post("${api}/api/v1/players/${enc(n)}/op?lang=${enc(lang())}", {value: false}, {Authorization: "Bearer ${token}"}, pin: certpin)
+                }
+              }
+            }
+            Input {
+              placeholder: str.op_add
+              clear: true
+              onSubmit: act = post("${api}/api/v1/players/${enc(trim(value))}/op?lang=${enc(lang())}", {value: true}, {Authorization: "Bearer ${token}"}, pin: certpin)
+            }
+          }
+
+          Column {
+            gap: 6
+            padding: 10
+            background: alpha(surface, 0.4)
+            radius: 12 * corners
+            Text { text: str.bans; style: body; bold: true }
+            if len(bans) == 0 {
+              Text { text: str.bans_empty; style: small; color: muted }
+            }
+            for b in bans key b.name {
+              Column {
+                gap: 2
+                Row {
+                  gap: 8
+                  Text { text: b.name; style: small; bold: true; weight: 1 }
+                  Button {
+                    text: str.unban
+                    color: green
+                    onTap: act = post("${api}/api/v1/bans/${enc(b.name)}?lang=${enc(lang())}", null, {Authorization: "Bearer ${token}"}, pin: certpin, method: "DELETE")
+                  }
+                }
+                Text {
+                  text: str.ban_reason(b.reason ?? "—", b.source == null ? "" : " · " + b.source)
+                  style: small
+                  color: muted
+                  maxLines: 2
+                }
+              }
+            }
+          }
+
+          if act != null {
+            Text {
+              text: act.ok ? str.done : str.error_code(act.code, take(act.err ?? act.out ?? "", 160))
+              style: small
+              color: act.ok ? green : red
+            }
+          }
+        }
+      } else if tab == "cn" {
+        Column {
+          scroll: true
+          weight: 1
+          gap: 10
+          onPull: refresh()
+
+          Column {
+            gap: 8
+            padding: 10
+            background: alpha(surface, 0.4)
+            radius: 12 * corners
+
+            Row {
+              gap: 6
+              scroll: true
+              Button {
+                text: "list"
+                onTap: act = post("${api}/api/v1/command?lang=${enc(lang())}", {command: "list"}, {Authorization: "Bearer ${token}"}, pin: certpin)
+              }
+              Button {
+                text: "tps"
+                onTap: act = post("${api}/api/v1/command?lang=${enc(lang())}", {command: "tps"}, {Authorization: "Bearer ${token}"}, pin: certpin)
+              }
+              Button {
+                text: "save-all"
+                onTap: act = post("${api}/api/v1/server/save?lang=${enc(lang())}", null, {Authorization: "Bearer ${token}"}, pin: certpin)
+              }
+              Button {
+                text: "whitelist"
+                onTap: act = post("${api}/api/v1/server/whitelist?lang=${enc(lang())}", {enabled: !(srv.server.whitelist ?? false)}, {Authorization: "Bearer ${token}"}, pin: certpin)
+              }
+            }
+
+            Input {
+              placeholder: str.command_placeholder
+              clear: true
+                onSubmit: act = post("${api}/api/v1/command?lang=${enc(lang())}", {command: value}, {Authorization: "Bearer ${token}"}, pin: certpin)
+            }
+
+            if act != null {
+              Text {
+                text: !act.ok ? str.error_code(act.code, take(act.err ?? "", 160)) : act.out.success == false ? str.command_failed : str.done
+                style: small
+                color: act.ok && act.out.success != false ? green : red
+              }
+              Text {
+                text: take(act.out.outputText ?? act.out.detail ?? "", 4000)
+                font: mono
+                style: small
+                color: act.ok ? foreground : muted
+              }
+            }
+          }
+
+          Column {
+            gap: 6
+            padding: 10
+            background: alpha(surface, 0.4)
+            radius: 12 * corners
+
+            Text { text: str.chat; style: label; color: muted }
+            Input {
+              placeholder: str.chat_placeholder
+              clear: true
+              onSubmit: cres = post("${api}/api/v1/chat?lang=${enc(lang())}", {message: value}, {Authorization: "Bearer ${token}"}, pin: certpin)
+            }
+            if cres != null {
+              Text {
+                text: cres.ok ? str.sent : str.error_code(cres.code, take(cres.err ?? "", 120))
+                style: small
+                color: cres.ok ? green : red
+              }
+            }
+            if len(chat) == 0 {
+              Text { text: str.empty_yet; style: small; color: muted }
+            }
+            for m in chat key m.id {
+              Row {
+                gap: 6
+                Text { text: m.player ?? ""; style: small; color: accent; maxLines: 1 }
+                Text { text: m.message ?? ""; style: small; weight: 1 }
+              }
+            }
+          }
+
+          Column {
+            gap: 6
+            padding: 10
+            background: alpha(surface, 0.4)
+            radius: 12 * corners
+
+            Text { text: str.events; style: label; color: muted }
+            if len(events) == 0 {
+              Text { text: str.quiet; style: small; color: muted }
+            }
+            for e in events key e.id {
+              Row {
+                gap: 6
+                Text {
+                  text: e.type == "join" ? "→" : e.type == "quit" ? "←" : "☠"
+                  style: small
+                  color: e.type == "join" ? green : e.type == "quit" ? muted : red
+                }
+                Text { text: e.player ?? ""; style: small; color: accent; maxLines: 1 }
+                Text {
+                  text: e.type == "join" ? str.joined : e.type == "quit" ? str.left : take(e.message ?? "", 80)
+                  style: small
+                  color: muted
+                  weight: 1
+                  maxLines: 2
+                }
+              }
+            }
+          }
+        }
+      } else {
+        Column {
+          scroll: true
+          weight: 1
+          gap: 10
+          Text { text: str.connect_title; style: title }
+          NetSetup { }
+          if st != null && st.ok {
+            Text { text: str.link_ok(st.code, srv.server.version ?? ""); style: small; color: green }
+          } else if st != null && certProblem && shownPin != null {
+            Text { text: str.cert_mismatch; style: small; color: yellow }
+          } else if st != null {
+            Text { text: str.reply_error(st.code, take(st.err ?? "", 220)); style: small; color: red }
+            if errHint != "" {
+              Text { text: errHint; style: small; color: muted }
+            }
+          } else if token != null {
+            Text { text: str.waiting; style: small; color: muted }
+          }
+          Text {
+            text: str.settings_help
+            style: small
+            color: muted
+          }
+          Row {
+            gap: 8
+            Button { text: str.refresh; onTap: refresh() }
+            Button { text: str.change_token; color: yellow; onTap: { token = null; act = null; cres = null; adr = ""; addrok = 0 } }
+          }
+        }
+      }
+    }
+  }
+}

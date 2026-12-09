@@ -1,0 +1,511 @@
+openapi: 3.0.3
+info:
+  title: OmniControl API
+  version: 1.0.0
+  description: |
+    HTTP/JSON control and monitoring API for a Minecraft server (Paper, Purpur,
+    Pufferfish, Leaf, Gale, Airplane, Spigot, CraftBukkit; 1.21.x - 26.4).
+    Authenticate with `Authorization: Bearer <token>` (or `?token=<token>`).
+    A read-only token can only use GET endpoints.
+servers:
+  - url: http://localhost:8734
+security:
+  - bearerAuth: []
+paths:
+  /api/v1:
+    get:
+      summary: API index
+      responses: { '200': { description: OK } }
+  /api/v1/health:
+    get:
+      summary: Liveness probe (no token required)
+      security: []
+      responses: { '200': { description: OK } }
+  /api/v1/token/check:
+    get:
+      summary: Check the token and get its role (admin/readonly)
+      responses: { '200': { description: OK } }
+  /api/v1/status:
+    get:
+      summary: Server status (TPS, MSPT, memory, CPU, players, worlds, plugins; tls.fingerprint when HTTPS is on; languages and the request's language)
+      parameters:
+        - { name: lang, in: query, required: false, schema: { type: string }, description: 'Language code, for example ru; also Accept-Language' }
+      responses: { '200': { description: OK } }
+  /api/v1/metrics:
+    get:
+      summary: Historical samples for graphs
+      parameters:
+        - in: query
+          name: minutes
+          schema: { type: integer, default: 60, minimum: 1 }
+      responses: { '200': { description: OK } }
+  /api/v1/players:
+    get:
+      summary: Online players with ping, health, position, gamemode and suspicion (possible cheat) notes
+      responses: { '200': { description: OK } }
+  /api/v1/players/{name}:
+    get:
+      summary: One player
+      parameters:
+        - $ref: '#/components/parameters/PlayerName'
+      responses:
+        '200': { description: OK }
+        '404': { description: Player is not online }
+  /api/v1/players/{name}/kick:
+    post:
+      summary: Kick a player
+      parameters:
+        - $ref: '#/components/parameters/PlayerName'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses: { '200': { description: OK } }
+  /api/v1/players/{name}/ban:
+    post:
+      summary: Ban a player
+      parameters:
+        - $ref: '#/components/parameters/PlayerName'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses: { '200': { description: OK } }
+  /api/v1/players/{name}/unban:
+    post:
+      summary: Remove a ban
+      parameters:
+        - $ref: '#/components/parameters/PlayerName'
+      responses: { '200': { description: OK } }
+  /api/v1/players/{name}/op:
+    post:
+      summary: Grant or revoke operator
+      parameters:
+        - $ref: '#/components/parameters/PlayerName'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                value: { type: boolean, default: true }
+      responses: { '200': { description: OK } }
+  /api/v1/players/{name}/gamemode:
+    post:
+      summary: Change game mode
+      parameters:
+        - $ref: '#/components/parameters/PlayerName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mode: { type: string, enum: [survival, creative, adventure, spectator] }
+              required: [mode]
+      responses: { '200': { description: OK } }
+  /api/v1/players/{name}/teleport:
+    post:
+      summary: Teleport a player to coordinates or to another player
+      parameters:
+        - $ref: '#/components/parameters/PlayerName'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                world: { type: string, default: world }
+                x: { type: number }
+                y: { type: number }
+                z: { type: number }
+                to: { type: string, description: Another player name }
+      responses: { '200': { description: OK } }
+  /api/v1/players/{name}/give:
+    post:
+      summary: Give items
+      parameters:
+        - $ref: '#/components/parameters/PlayerName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                item: { type: string, example: DIAMOND }
+                amount: { type: integer, default: 1 }
+              required: [item]
+      responses: { '200': { description: OK } }
+  /api/v1/players/{name}/heal:
+    post:
+      summary: Restore health and food
+      parameters:
+        - $ref: '#/components/parameters/PlayerName'
+      responses: { '200': { description: OK } }
+  /api/v1/players/{name}/feed:
+    post:
+      summary: Restore food
+      parameters:
+        - $ref: '#/components/parameters/PlayerName'
+      responses: { '200': { description: OK } }
+  /api/v1/players/{name}/clear:
+    post:
+      summary: Clear the inventory
+      parameters:
+        - $ref: '#/components/parameters/PlayerName'
+      responses: { '200': { description: OK } }
+  /api/v1/players/{name}/message:
+    post:
+      summary: Send a private message to a player
+      parameters:
+        - $ref: '#/components/parameters/PlayerName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message: { type: string }
+              required: [message]
+      responses: { '200': { description: OK } }
+  /api/v1/chat:
+    get:
+      summary: Chat history
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, default: 100, maximum: 1000 }
+        - in: query
+          name: since
+          schema: { type: integer, default: 0, description: Return messages with id greater than this }
+      responses: { '200': { description: OK } }
+    post:
+      summary: Send chat - broadcast, or to one player when "player" is set
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message: { type: string }
+                player: { type: string }
+              required: [message]
+      responses: { '200': { description: OK } }
+  /api/v1/logs:
+    get:
+      summary: Console log lines
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, default: 200 }
+        - in: query
+          name: since
+          schema: { type: integer, default: 0 }
+        - in: query
+          name: level
+          schema: { type: string, enum: [TRACE, DEBUG, INFO, WARN, ERROR] }
+        - in: query
+          name: q
+          schema: { type: string }
+      responses: { '200': { description: OK } }
+  /api/v1/logs/export:
+    get:
+      summary: The console log as a plain text file (Content-Disposition attachment), encrypted in transit by HTTPS
+      parameters:
+        - in: query
+          name: source
+          schema: { type: string, enum: [buffer, file], default: buffer }
+          description: buffer = the in-memory ring, filtered by level/q; file = the server's own logs/latest.log
+        - in: query
+          name: level
+          schema: { type: string, enum: [TRACE, DEBUG, INFO, WARN, ERROR] }
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 100000 }
+      responses: { '200': { description: A text file } }
+  /api/v1/logs/download-token:
+    post:
+      summary: A one-time link (2 minutes, one use) for the widget's curl; the API token never goes into a command
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                source: { type: string, enum: [buffer, file] }
+                level: { type: string }
+                q: { type: string }
+                limit: { type: integer }
+      responses: { '200': { description: 'code, expiresIn and the sha256// pin for curl --pinnedpubkey' } }
+  /api/v1/logs/download/{code}:
+    get:
+      summary: The log file for a one-time code (no bearer token; the code is the secret)
+      security: []
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: A text file }
+        '404': { description: The code expired or was already used }
+  /api/v1/events/history:
+    get:
+      summary: Past join/quit/death/command events
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, default: 100 }
+        - in: query
+          name: since
+          schema: { type: integer, default: 0 }
+        - in: query
+          name: types
+          schema: { type: string, example: 'join,quit,death,command' }
+      responses: { '200': { description: OK } }
+  /api/v1/events:
+    get:
+      summary: Live event stream (Server-Sent Events)
+      description: |
+        Frames look like `event: chat` + `data: {"...": ...}`.
+        Event types: chat, join, quit, death, command, log, status.
+      parameters:
+        - in: query
+          name: types
+          schema: { type: string, example: 'chat,join,quit,death,command,status,log' }
+        - in: query
+          name: token
+          schema: { type: string }
+      responses:
+        '200':
+          description: text/event-stream
+          content:
+            text/event-stream:
+              schema: { type: string }
+  /api/v1/command:
+    post:
+      summary: Run a console command and get its output (RCON style)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                command: { type: string, example: 'say hello' }
+              required: [command]
+      responses:
+        '200':
+          description: Command result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  command: { type: string }
+                  output:
+                    type: array
+                    items: { type: string }
+  /api/v1/worlds:
+    get:
+      summary: Worlds with weather, time, difficulty, entity/chunk counts
+      responses: { '200': { description: OK } }
+  /api/v1/worlds/{world}/time:
+    post:
+      summary: Set world time
+      parameters:
+        - $ref: '#/components/parameters/WorldName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                value: { type: string, example: day, description: 'day | noon | sunset | night | midnight | 0-24000' }
+              required: [value]
+      responses: { '200': { description: OK } }
+  /api/v1/worlds/{world}/weather:
+    post:
+      summary: Set world weather
+      parameters:
+        - $ref: '#/components/parameters/WorldName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                weather: { type: string, enum: [clear, rain, thunder] }
+                seconds: { type: integer, default: 600 }
+              required: [weather]
+      responses: { '200': { description: OK } }
+  /api/v1/worlds/{world}/difficulty:
+    post:
+      summary: Set world difficulty
+      parameters:
+        - $ref: '#/components/parameters/WorldName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                difficulty: { type: string, enum: [peaceful, easy, normal, hard] }
+              required: [difficulty]
+      responses: { '200': { description: OK } }
+  /api/v1/worlds/{world}/pvp:
+    post:
+      summary: Turn PvP in a world on or off
+      parameters:
+        - $ref: '#/components/parameters/WorldName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled: { type: boolean, default: true }
+      responses: { '200': { description: OK } }
+  /api/v1/worlds/{world}/autosave:
+    post:
+      summary: Turn a world's autosave on or off
+      parameters:
+        - $ref: '#/components/parameters/WorldName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled: { type: boolean, default: true }
+      responses: { '200': { description: OK } }
+  /api/v1/plugins:
+    get:
+      summary: Installed plugins
+      responses: { '200': { description: OK } }
+  /api/v1/server/save:
+    post:
+      summary: Save all worlds and players
+      responses: { '200': { description: OK } }
+  /api/v1/server/broadcast:
+    post:
+      summary: Broadcast a message to all players
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message: { type: string }
+              required: [message]
+      responses: { '200': { description: OK } }
+  /api/v1/server/reload:
+    post:
+      summary: Reload config.yml and restart the HTTP listener
+      responses: { '200': { description: OK } }
+  /api/v1/server/whitelist:
+    post:
+      summary: Enable or disable the whitelist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled: { type: boolean }
+              required: [enabled]
+      responses: { '200': { description: OK } }
+  /api/v1/server/stop:
+    post:
+      summary: Stop the server (requires danger.allow-stop)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        '200': { description: OK }
+        '403': { description: Disabled in config }
+  /api/v1/whitelist:
+    get:
+      summary: Whitelisted names
+      responses: { '200': { description: OK } }
+    post:
+      summary: Add a name to the whitelist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: { type: string }
+              required: [name]
+      responses: { '200': { description: OK } }
+  /api/v1/whitelist/{name}:
+    delete:
+      summary: Remove a name from the whitelist
+      parameters:
+        - $ref: '#/components/parameters/PlayerName'
+      responses: { '200': { description: OK } }
+  /api/v1/bans:
+    get:
+      summary: Banned names with reason, source and dates
+      responses: { '200': { description: OK } }
+  /api/v1/bans/{name}:
+    delete:
+      summary: Lift a ban (unban)
+      parameters:
+        - $ref: '#/components/parameters/PlayerName'
+      responses: { '200': { description: OK } }
+  /api/v1/ops:
+    get:
+      summary: Operators, online and offline
+      responses: { '200': { description: OK } }
+  /api/v1/audit:
+    get:
+      summary: Audit log of API changes
+      parameters:
+        - in: query
+          name: limit
+          schema: { type: integer, default: 100 }
+      responses: { '200': { description: OK } }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    PlayerName:
+      in: path
+      name: name
+      required: true
+      schema: { type: string }
+    WorldName:
+      in: path
+      name: world
+      required: true
+      schema: { type: string }

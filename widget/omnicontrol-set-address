@@ -1,0 +1,83 @@
+#!/bin/sh
+# OmniControl widget: change the server address.
+#
+# The launcher only lets a widget send its token to a host written out in the
+# widget's file, so the address cannot come from a state typed on the phone.
+# This script rewrites that one line in the widget instead:
+#
+#     let api = "https://192.168.1.50:8443"
+#
+# The launcher reloads the file on its own within a second.
+#
+#   omnicontrol-set-address https://192.168.1.50:8443
+#
+# The widget is found through $OMNICONTROL_WIDGET, or it is the one named
+# 41-omnicontrol.owl in the launcher's widgets folder.
+
+set -eu
+
+new="${1:-}"
+file="${OMNICONTROL_WIDGET:-$HOME/.config/omalauncher/widgets/41-omnicontrol.owl}"
+
+if [ -z "$new" ]; then
+    echo "usage: omnicontrol-set-address https://host[:port]" >&2
+    exit 2
+fi
+
+case "$(printf '%s' "$new" | cut -c1-8 | tr '[:upper:]' '[:lower:]')" in
+    https://*) ;;
+    http://*)
+        # The widget may only send its token over https. The plugin serves
+        # HTTPS on its own port (8443 by default), not on the HTTP one.
+        new="https://${new#*://}"
+        ;;
+    *)
+        new="https://$new"
+        ;;
+esac
+
+case "$new" in
+    *" "*|*'	'*|*'\"'*|*\\*)
+        echo "the address must not contain spaces, quotes or backslashes" >&2
+        exit 2
+        ;;
+esac
+
+# No trailing slash: the widget appends /api/v1/… itself.
+new="${new%/}"
+
+case "$new" in
+    https://*/*)
+        echo "the address must be just host and port, without a path" >&2
+        exit 2
+        ;;
+esac
+
+case "$new" in
+    *:8734)
+        echo "note: 8734 is the plugin's HTTP port; HTTPS is on 8443" >&2
+        ;;
+esac
+
+if [ ! -f "$file" ]; then
+    echo "no widget at $file" >&2
+    exit 1
+fi
+
+python3 - "$file" "$new" <<'PY'
+import re
+import sys
+
+path, url = sys.argv[1], sys.argv[2]
+with open(path, encoding="utf-8") as f:
+    text = f.read()
+line = '  let api = "%s"' % url
+new_text, count = re.subn(r'^  let api = ".*"$', line, text, count=1, flags=re.M)
+if count != 1:
+    sys.exit('the widget has no \'let api = "…"\' line')
+with open(path, "w", encoding="utf-8") as f:
+    f.write(new_text)
+print(url)
+PY
+
+echo "saved: $new" >&2
