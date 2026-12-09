@@ -46,6 +46,15 @@ esac
 # No trailing slash: the widget appends /api/v1/… itself.
 new="${new%/}"
 
+# A host must be there: https://https: or https:// alone is not an address.
+host="${new#https://}"
+case "$host" in
+    ""|:*|*:|*://*)
+        echo "the address needs a host, like https://192.168.1.50:8443" >&2
+        exit 2
+        ;;
+esac
+
 case "$new" in
     https://*/*)
         echo "the address must be just host and port, without a path" >&2

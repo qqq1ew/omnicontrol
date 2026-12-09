@@ -4,7 +4,7 @@ widget "server-control" {
 
   meta {
     description: "Server Control — game server from your phone: TPS, players, memory, worlds and console · Управление сервером с телефона"
-    version: "1.7"
+    version: "1.7.1"
     license: "MIT"
     category: "games"
     owl: 24
@@ -74,6 +74,8 @@ widget "server-control" {
       first_body: "The widget talks to the OmniControl plugin on the server. Download the jar from GitHub, put it in the server's plugins/ folder and restart the server."
       first_download: "download the plugin from GitHub"
       first_latest: v => "latest release: ${v}"
+      reconnect_title: "The plugin is installed — paste the token"
+      reconnect_body: "The server already has OmniControl and its certificate is pinned. Print the token with /omnicontrol token in the server console (it is also in plugins/OmniControl/config.yml) and paste it below."
       update_title: "Plugin version"
       update_unknown: "not connected yet"
       update_current: v => "installed: ${v}"
@@ -260,6 +262,8 @@ widget "server-control" {
       first_body: "Виджет общается с плагином OmniControl на сервере. Скачайте jar с GitHub, положите в папку plugins/ сервера и перезапустите его."
       first_download: "скачать плагин с GitHub"
       first_latest: v => "последний релиз: ${v}"
+      reconnect_title: "Плагин уже стоит — вставьте токен"
+      reconnect_body: "На сервере уже есть OmniControl, сертификат закреплён. Напечатайте токен командой /omnicontrol token в консоли сервера (он же лежит в plugins/OmniControl/config.yml) и вставьте его ниже."
       update_title: "Версия плагина"
       update_unknown: "пока нет связи"
       update_current: v => "установлено: ${v}"
@@ -527,7 +531,8 @@ widget "server-control" {
           // превращаем в https:// (плагин слушает и его, на порту 8443).
           adr = startsWith(adr, "http://") ? "https://" + sub(adr, 7) : adr
           adr = startsWith(adr, "https://") ? adr : "https://" + adr
-          if len(adr) > 9 && !contains(adr, " ") {
+          let host = sub(adr, 8)
+          if len(host) > 0 && !contains(host, " ") && !contains(host, "/") && !startsWith(host, ":") && !endsWith(host, ":") && !contains(host, "://") {
             run("~/.local/bin/server-control-set-address ${sh(adr)}")
             addrok = 1
           } else {
@@ -544,7 +549,8 @@ widget "server-control" {
             adr = endsWith(adr, "/") ? sub(adr, 0, len(adr) - 1) : adr
             adr = startsWith(adr, "http://") ? "https://" + sub(adr, 7) : adr
             adr = startsWith(adr, "https://") ? adr : "https://" + adr
-            if len(adr) > 9 && !contains(adr, " ") {
+            let host = sub(adr, 8)
+            if len(host) > 0 && !contains(host, " ") && !contains(host, "/") && !startsWith(host, ":") && !endsWith(host, ":") && !contains(host, "://") {
               run("~/.local/bin/server-control-set-address ${sh(adr)}")
               addrok = 1
             } else {
@@ -706,15 +712,17 @@ widget "server-control" {
             padding: 12
             background: alpha(accent, 0.12)
             radius: 12 * corners
-            Text { text: str.first_title; style: title }
-            Text { text: str.first_body; style: small; color: muted }
-            Button {
-              text: str.first_download
-              color: accent
-              onTap: url(releaseUrl)
-            }
-            if latestTag != "" {
-              Text { text: str.first_latest(latestTag); style: small; color: muted }
+            Text { text: cert == "" ? str.first_title : str.reconnect_title; style: title }
+            Text { text: cert == "" ? str.first_body : str.reconnect_body; style: small; color: muted }
+            if cert == "" {
+              Button {
+                text: str.first_download
+                color: accent
+                onTap: url(releaseUrl)
+              }
+              if latestTag != "" {
+                Text { text: str.first_latest(latestTag); style: small; color: muted }
+              }
             }
           }
           Text { text: str.connect_title; style: title }
