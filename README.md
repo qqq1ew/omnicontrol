@@ -318,7 +318,7 @@ Python (только стандартная библиотека — есть г
 
 ```python
 from server_control import ServerControl
-mc = Server Control("http://192.168.1.50:8734", token="...")
+mc = ServerControl("http://192.168.1.50:8734", token="...")
 
 print(mc.status()["tps"])
 mc.command("say Привет из Python")
