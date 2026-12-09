@@ -4,7 +4,7 @@ widget "omnicontrol" {
 
   meta {
     description: "OmniControl — Minecraft server from your phone: TPS, players, memory, worlds and console · Сервер Minecraft с телефона"
-    version: "1.5"
+    version: "1.6"
     license: "MIT"
     category: "games"
     owl: 24
@@ -69,6 +69,19 @@ widget "omnicontrol" {
       selfsigned_cert: "the server signed its own certificate"
       unpin_cert: "do not pin (regular certificate)"
       pin_placeholder: "or paste the SHA-256 fingerprint"
+
+      first_title: "First, install the plugin"
+      first_body: "The widget talks to the OmniControl plugin on the server. Download the jar from GitHub, put it in the server's plugins/ folder and restart the server."
+      first_download: "download the plugin from GitHub"
+      first_latest: v => "latest release: ${v}"
+      update_title: "Plugin version"
+      update_unknown: "not connected yet"
+      update_current: v => "installed: ${v}"
+      update_available: v => "update available: ${v}"
+      update_latest: "up to date"
+      update_check: "check for updates"
+      update_download: "download the update"
+      update_failed: "GitHub did not answer — the check will retry later"
 
       tile_subtitle: "TPS, players, worlds and console"
       tile_connect: "tap to connect"
@@ -241,6 +254,19 @@ widget "omnicontrol" {
       selfsigned_cert: "сервер сам подписал сертификат"
       unpin_cert: "не закреплять (обычный сертификат)"
       pin_placeholder: "или вставьте отпечаток SHA-256"
+
+      first_title: "Сначала поставьте плагин"
+      first_body: "Виджет общается с плагином OmniControl на сервере. Скачайте jar с GitHub, положите в папку plugins/ сервера и перезапустите его."
+      first_download: "скачать плагин с GitHub"
+      first_latest: v => "последний релиз: ${v}"
+      update_title: "Версия плагина"
+      update_unknown: "пока нет связи"
+      update_current: v => "установлено: ${v}"
+      update_available: v => "доступно обновление: ${v}"
+      update_latest: "последняя версия"
+      update_check: "проверить обновления"
+      update_download: "скачать обновление"
+      update_failed: "GitHub не ответил — проверка повторится позже"
 
       tile_subtitle: "TPS, игроки, миры и консоль"
       tile_connect: "нажми, чтобы подключить"
@@ -418,6 +444,11 @@ widget "omnicontrol" {
   source bn = http(token == null || tab != "md" ? null : "${api}/api/v1/bans?lang=${enc(lang())}", {Authorization: "Bearer ${token}"}, pin: certpin) every 60s timeout 15s json status
   source opl = http(token == null || tab != "md" ? null : "${api}/api/v1/ops?lang=${enc(lang())}", {Authorization: "Bearer ${token}"}, pin: certpin) every 60s timeout 15s json status
 
+  // ▸▸ ОБНОВЛЕНИЯ. Берём релизы репозитория и находим последний, в котором
+  //    есть jar плагина (релиз одного виджета обновлением плагина не считается).
+  //    Версию установленного плагина отдаёт /status → srv.api.version.
+  source gh = http("https://api.github.com/repos/qqq1ew/omnicontrol/releases?per_page=10", {Accept: "application/vnd.github+json"}) every 6h timeout 20s json status
+
   // Кнопка «скачать» получает одноразовую ссылку (токен в команду не попадает),
   // а curl забирает файл по HTTPS с проверкой ключа сервера и кладёт его
   // в память телефона открытым текстом: /sdcard/Download/omnicontrol-logs-….log
@@ -432,6 +463,18 @@ widget "omnicontrol" {
   }
 
   let srv = st.out ?? {}
+  let rels = gh != null && gh.ok ? (gh.out ?? []) : []
+  let rel = first(rels.filter(r => len((get(r, "assets", [])).filter(a => startsWith(get(a, "name", ""), "OmniControl-") && endsWith(get(a, "name", ""), ".jar"))) > 0))
+  let latestTag = get(rel ?? {}, "tag_name", "")
+  let releaseUrl = get(rel ?? {}, "html_url", "https://github.com/qqq1ew/omnicontrol/releases/latest")
+  let curTag = get(srv.api ?? {}, "version", "")
+  let cur = startsWith(curTag, "v") ? sub(curTag, 1) : curTag
+  let latest = startsWith(latestTag, "v") ? sub(latestTag, 1) : latestTag
+  let cv = split(cur, ".")
+  let lv = split(latest, ".")
+  let cnum = num(cv[0] ?? "0", 0) * 1000000 + num(cv[1] ?? "0", 0) * 1000 + num(cv[2] ?? "0", 0)
+  let lnum = num(lv[0] ?? "0", 0) * 1000000 + num(lv[1] ?? "0", 0) * 1000 + num(lv[2] ?? "0", 0)
+  let hasUpdate = latest != "" && cur != "" && lnum > cnum
   let mem = srv.memory ?? {}
   let usedMb = get(mem, "usedMb", 0)
   let maxMb = get(mem, "maxMb", 1)
@@ -656,6 +699,22 @@ widget "omnicontrol" {
           padding: 14
           background: alpha(surface, 0.55)
           radius: 14 * corners
+          Column {
+            gap: 8
+            padding: 12
+            background: alpha(accent, 0.12)
+            radius: 12 * corners
+            Text { text: str.first_title; style: title }
+            Text { text: str.first_body; style: small; color: muted }
+            Button {
+              text: str.first_download
+              color: accent
+              onTap: url(releaseUrl)
+            }
+            if latestTag != "" {
+              Text { text: str.first_latest(latestTag); style: small; color: muted }
+            }
+          }
           Text { text: str.connect_title; style: title }
           Text {
             text: str.connect_steps
@@ -684,6 +743,15 @@ widget "omnicontrol" {
           weight: 1
           gap: 10
           onPull: refresh()
+
+          if hasUpdate {
+            Text {
+              text: "⬆ " + str.update_available(latestTag)
+              style: small
+              color: yellow
+              onTap: { tab = "set" }
+            }
+          }
 
           Row {
             gap: 14
@@ -1341,6 +1409,34 @@ widget "omnicontrol" {
             }
           } else if token != null {
             Text { text: str.waiting; style: small; color: muted }
+          }
+          Column {
+            gap: 6
+            padding: 12
+            background: alpha(surface, 0.4)
+            radius: 12 * corners
+
+            Row {
+              gap: 8
+              Text { text: str.update_title; style: label; color: muted; weight: 1 }
+              if latestTag != "" {
+                Text { text: latestTag; style: small; color: muted }
+              }
+            }
+            Text {
+              text: cur == "" ? str.update_unknown : str.update_current(cur)
+              style: small
+              color: muted
+            }
+            if hasUpdate {
+              Text { text: str.update_available(latestTag); style: small; color: yellow }
+              Button { text: str.update_download; color: yellow; onTap: url(releaseUrl) }
+            } else if latestTag != "" && cur != "" {
+              Text { text: str.update_latest; style: small; color: green }
+            } else if gh != null && !gh.ok {
+              Text { text: str.update_failed; style: small; color: muted }
+            }
+            Button { text: str.update_check; onTap: refresh() }
           }
           Text {
             text: str.settings_help
